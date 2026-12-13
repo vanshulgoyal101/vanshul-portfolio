@@ -45,6 +45,16 @@ describe('BootLoader', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
+  it('completes only once when the fail-safe deadline follows the normal sequence', () => {
+    vi.useFakeTimers();
+    const onComplete = vi.fn();
+    const { unmount } = render(<BootLoader onComplete={onComplete} />);
+    act(() => vi.advanceTimersByTime(5000));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('skips the boot animation and completes immediately under reduced motion', async () => {
     window.matchMedia = vi.fn().mockImplementation((query) => ({
       matches: /prefers-reduced-motion/.test(query),

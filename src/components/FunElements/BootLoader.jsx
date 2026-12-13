@@ -1,5 +1,5 @@
 // src/components/FunElements/BootLoader.jsx
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import styled from 'styled-components';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -88,6 +88,7 @@ const ALL_GREETINGS = [
 
 // How long each greeting is visible (word-switch interval in ms)
 const STEP_MS = 220;
+const MAX_BOOT_MS = 3500;
 // Number of random greetings to show before the final "Welcome"
 const SHOW_COUNT = 8;
 // The mandatory closing greeting
@@ -122,7 +123,21 @@ const BootLoader = ({ onComplete }) => {
 
   // Stable onComplete ref so the interval closure never captures a stale prop.
   const onCompleteRef = useRef(onComplete);
+  const completedRef = useRef(false);
   useEffect(() => { onCompleteRef.current = onComplete; }, [onComplete]);
+
+  const complete = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    onCompleteRef.current?.();
+  }, []);
+
+  useEffect(() => {
+    // Chained greeting timers can accumulate scheduler delays on a busy or slow
+    // device. A single deadline guarantees the page is never held indefinitely.
+    const id = setTimeout(complete, MAX_BOOT_MS);
+    return () => clearTimeout(id);
+  }, [complete]);
 
   useEffect(() => {
     // Respect reduced-motion: skip the animated greeting cycle and reveal the
@@ -132,7 +147,7 @@ const BootLoader = ({ onComplete }) => {
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
-      onCompleteRef.current?.();
+      complete();
       return;
     }
 
@@ -142,15 +157,15 @@ const BootLoader = ({ onComplete }) => {
       else setIndex(index + 1);
     }, isFinal ? STEP_MS * 2 : STEP_MS);
     return () => clearTimeout(timer);
-  }, [index, sequence]);
+  }, [index, sequence, complete]);
 
   // When exiting is set, wait for exit animation then call onComplete.
   useEffect(() => {
     if (!exiting) return;
     // 500ms matches the LoaderWrapper exit transition duration.
-    const id = setTimeout(() => onCompleteRef.current?.(), 500);
+    const id = setTimeout(complete, 500);
     return () => clearTimeout(id);
-  }, [exiting]);
+  }, [exiting, complete]);
 
   const current = sequence[index];
 

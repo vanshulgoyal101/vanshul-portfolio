@@ -51,9 +51,14 @@ for (const route of ['/', '/blog/', '/blog/the-new-leverage/', '/reading-list/',
       await page.getByRole('region', { name: "More things I've built" }).locator('summary').click();
       await page.getByRole('contentinfo').locator('summary').click();
     }
-    // Measure the settled page: contrast mid-fade is a transient state, and
-    // Framer Motion drives opacity from JavaScript, so wait until no element's
-    // opacity changes between two samples.
+    // Measure the settled page: the boot loader can disappear before the app
+    // wrapper's reveal begins, so first wait for the wrapper to be fully opaque.
+    await page.waitForFunction(() => {
+      const main = document.querySelector('#main-content');
+      return main && getComputedStyle(main.parentElement).opacity === '1';
+    });
+    // Framer Motion drives opacity from JavaScript, so then wait until no
+    // element's opacity changes between two samples.
     await page.waitForFunction(() => {
       const snapshot = [...document.querySelectorAll('body *')].map(element => getComputedStyle(element).opacity).join();
       const settled = snapshot === window.__opacitySnapshot;
