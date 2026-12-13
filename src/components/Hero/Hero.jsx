@@ -134,6 +134,13 @@ const Credentials = styled(motion.p)`
     }
   }
 
+  /* Inline padding grows the touch target without moving the text. */
+  @media (pointer: coarse) {
+    a {
+      padding: 0.75rem 0;
+    }
+  }
+
   @media (max-width: 768px) {
     margin-bottom: 1.5rem;
   }

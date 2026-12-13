@@ -58,9 +58,11 @@ const ProjectCard = styled(motion.article)`
     border-color var(--duration-base) ease,
     box-shadow var(--duration-base) ease;
 
-  &:hover {
-    border-color: var(--color-accent-line);
-    box-shadow: var(--shadow-md);
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-accent-line);
+      box-shadow: var(--shadow-md);
+    }
   }
 `;
 
@@ -79,6 +81,33 @@ const ProjectImg = styled.img`
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
+`;
+
+const LiveBadge = styled.span`
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.45);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #0f172a;
+
+  &::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+  }
 `;
 
 const ProjectImageFallback = styled.div`
@@ -429,10 +458,11 @@ const cardVariants = {
   }),
 };
 
-const ProjectImage = ({ src, alt, fallback }) => {
+const ProjectImage = ({ src, alt, fallback, live }) => {
   const [errored, setErrored] = useState(false);
   return (
     <ProjectImageWrapper>
+      {live && <LiveBadge>Live</LiveBadge>}
       {errored ? (
         <ProjectImageFallback>{fallback}</ProjectImageFallback>
       ) : (
@@ -467,6 +497,7 @@ const Projects = () => (
               src={project.image}
               alt={project.title}
               fallback={<ProjectIcon name={project.fallbackIcon} />}
+              live={project.live}
             />
             <ProjectContent>
               <ProjectRole>{project.role}</ProjectRole>

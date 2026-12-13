@@ -29,7 +29,14 @@ describe('Projects', () => {
     expect(mark).toHaveAttribute('alt', '');
     expect(mark).toHaveAttribute('width', '28');
     expect(mark).toHaveAttribute('height', '28');
-    expect(screen.getByRole('img', { name: 'AdBrain', exact: true })).toHaveAttribute('src', '/images/projects/adbrain.webp?v=99a19eb');
+    expect(screen.getByRole('img', { name: 'AdBrain', exact: true })).toHaveAttribute('src', '/images/projects/adbrain.webp?v=d2d2f36');
+  });
+
+  it('marks only the projects that are live sites', () => {
+    render(<Projects />);
+    const badges = screen.getAllByText('Live', { exact: true });
+    expect(badges).toHaveLength(FEATURED_PROJECTS.filter(project => project.live).length);
+    expect(FEATURED_PROJECTS.filter(project => project.live).map(project => project.id)).toEqual(['adbrain', 'tiny-arcade']);
   });
 
   it('links each featured project to its full story and keeps the directory secondary', () => {

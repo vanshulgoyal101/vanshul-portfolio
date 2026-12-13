@@ -197,3 +197,74 @@ describe('FloatingRocket', () => {
     unmount();
   });
 });
+
+describe('FloatingRocket on phones', () => {
+  let footerTop;
+  const phone = (matches) => {
+    window.matchMedia.mockImplementation(query => ({
+      matches, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    }));
+  };
+  const scroll = () => act(() => {
+    window.dispatchEvent(new Event('scroll'));
+    vi.advanceTimersByTime(16);
+  });
+  const wrapper = () => screen.getByRole('button', { hidden: true }).parentElement;
+
+  beforeEach(() => {
+    footerTop = 5000;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => setTimeout(cb, 16));
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => clearTimeout(id));
+    const footer = document.createElement('footer');
+    footer.getBoundingClientRect = () => ({ top: footerTop });
+    document.body.append(footer);
+  });
+
+  afterEach(() => document.querySelector('footer')?.remove());
+
+  it('steps aside while scrolling and comes back once scrolling settles', () => {
+    phone(true);
+    const { unmount } = render(<FloatingRocket />);
+    expect(wrapper()).toHaveAttribute('data-tucked', 'false');
+    scroll();
+    expect(wrapper()).toHaveAttribute('data-tucked', 'true');
+    expect(screen.queryByRole('button')).toBeNull();
+    act(() => vi.advanceTimersByTime(700));
+    expect(wrapper()).toHaveAttribute('data-tucked', 'false');
+    expect(screen.getByRole('button')).toBeInTheDocument();
+    unmount();
+  });
+
+  it('stays out of the way while the footer is on screen', () => {
+    phone(true);
+    footerTop = 100;
+    const { unmount } = render(<FloatingRocket />);
+    expect(wrapper()).toHaveAttribute('data-tucked', 'true');
+    unmount();
+  });
+
+  it('updates the resting state when the viewport changes', () => {
+    phone(true);
+    const { unmount } = render(<FloatingRocket />);
+    expect(wrapper()).toHaveAttribute('data-tucked', 'false');
+    footerTop = 100;
+    act(() => window.dispatchEvent(new Event('resize')));
+    expect(wrapper()).toHaveAttribute('data-tucked', 'true');
+    unmount();
+  });
+
+  it('never hides on wide screens or during a launch', () => {
+    phone(false);
+    const first = render(<FloatingRocket />);
+    scroll();
+    expect(wrapper()).toHaveAttribute('data-tucked', 'false');
+    first.unmount();
+
+    phone(true);
+    const { unmount } = render(<FloatingRocket />);
+    launch();
+    scroll();
+    expect(wrapper()).toHaveAttribute('data-tucked', 'false');
+    unmount();
+  });
+});

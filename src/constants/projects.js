@@ -10,14 +10,15 @@ export const FEATURED_PROJECTS = [
     brand: 'adbrain',
     role: 'Founder & Solo Developer',
     description:
-      'An AI ad-creative generator and manager for local businesses — fill a "brand brain", set a goal, and get on-brand ad variants (image + copy) ready to launch on Meta. Built as a real product, with a live solar business as customer zero.',
-    image: '/images/projects/adbrain.webp?v=99a19eb',
+      'An AI ad-creative generator and manager for local businesses — fill a "brand brain", set a goal, and get on-brand ad variants (image + copy) ready to run on Facebook, Instagram, TikTok and WhatsApp. Built as a real product, with a live solar business as customer zero.',
+    image: '/images/projects/adbrain.webp?v=d2d2f36',
     fallbackIcon: 'adbrain',
     stats: [
       { icon: 'rocket', text: 'Live SaaS · adbrain.vanshul.com' },
       { icon: 'code', text: 'Next.js 16 · React 19 · Supabase' },
     ],
     link: 'https://adbrain.vanshul.com',
+    live: true,
     caseStudy: {
       problem: 'Local businesses need a repeatable way to turn their brand and campaign goal into ad creative.',
       contribution: 'Built the product end to end: brand setup, image and copy generation, and creative management.',
@@ -38,6 +39,7 @@ export const FEATURED_PROJECTS = [
       { icon: 'code', text: 'TypeScript + Vite' },
     ],
     link: 'https://games.vanshul.com',
+    live: true,
     caseStudy: {
       problem: 'Make short, replayable games that work immediately in a browser without an installation.',
       contribution: 'Built the games, responsive interfaces, shared audio and score-sharing utilities, and leaderboard integration.',

@@ -111,9 +111,10 @@ The original multilingual greeting runs once per app load: eight shuffled
 greetings at 220ms intervals, then Welcome and a 500ms fade. Internal navigation
 does not replay it. The underlying app is inert and body scrolling is locked
 until completion; hash navigation waits until the overlay is gone and the route
-has loaded. Initial deep links land instantly; later section clicks scroll
-smoothly. Reduced-motion
-visitors bypass the sequence. All greeting and exit timers are cleaned up.
+has loaded. A single 3.5-second fail-safe prevents delays in the chained greeting
+timers from holding the page on a busy or slow device. Initial deep links land
+instantly; later section clicks scroll smoothly. Reduced-motion visitors bypass
+the sequence. All greeting, exit and fail-safe timers are cleaned up.
 
 The unframed hero sculpture loads after the greeting and browser idle only above
 1024px and without reduced motion, when its reserved area first enters the
@@ -134,7 +135,12 @@ route error boundary (see [components.md](components.md)).
 The floating rocket and `SmokeTransition` load together inside the idle ambient
 boundary. On desktop the rocket remains fixed in the lower-right corner; on
 mobile it uses a smaller fixed lower-right placement inside the safe area so it
-stays visible without pushing content or overlapping navigation. The heavy 3D
+stays visible without pushing content or overlapping navigation. At 768px and
+below it fades out (and leaves the tab order) while the page scrolls and while
+the footer is on screen, returning 700ms after scrolling stops; it never hides
+during a launch. Footer visibility is checked when the rocket mounts and when
+the viewport changes, so restored scroll positions do not leave it over the
+footer. The heavy 3D
 hero scene remains desktop-only. Keep the smoke listener mounted with the rocket:
 `rocket-launch`
 starts the original pooled cyan/magenta/violet/grey trail, and
@@ -179,10 +185,12 @@ Never capture authenticated customer data. AdBrain currently shows its public
 landing page, not the authenticated creative workspace. The NASA photograph is
 preserved. Image frames use an 8:5 aspect ratio. Images are absolutely
 positioned inside the frame with `object-fit: cover` and a bottom-center anchor:
-the software captures stay essentially complete (Tiny Arcade is exactly
-1280×800; the 1265×800 AdBrain capture loses under 1% at the top), while the 4:3
+the software captures stay complete (Tiny Arcade and AdBrain are exactly
+1280×800), while the 4:3
 HERC photo loses excess sky instead of the rover at the bottom. Images do not
-zoom on hover. The hairline between image and text is the content block's top
+zoom on hover; on hover-capable pointers the card lifts and its border and shadow
+strengthen. AdBrain and Tiny Arcade carry a small "Live" pill (`live: true` in
+`src/constants/projects.js`); set it only for projects whose site is up. The hairline between image and text is the content block's top
 border. A border on the frame would shrink the absolutely positioned image by
 1px. Browser tests compare image/frame rectangles (within 1px) and frame heights
 on desktop and mobile.

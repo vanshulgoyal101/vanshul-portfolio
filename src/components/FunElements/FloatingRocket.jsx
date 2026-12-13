@@ -8,6 +8,13 @@ const RocketWrapper = styled.div`
   bottom: 50px;
   right: 50px;
   z-index: 100;
+  transition: opacity 0.3s ease, visibility 0s;
+
+  &[data-tucked='true'] {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+  }
   
   ${({ $isMobileOnly }) => $isMobileOnly && `
     display: none;
@@ -148,6 +155,54 @@ const floatingAnimation = {
   },
 };
 
+const PHONE_QUERY = '(max-width: 768px)';
+const SCROLL_SETTLE_MS = 700;
+
+// On phones the rocket sits over content, so it steps aside while the visitor
+// scrolls and while the footer is on screen. It never hides mid-launch.
+const useTuckedOnPhone = (launchingRef) => {
+  const [tucked, setTucked] = useState(false);
+
+  useEffect(() => {
+    const phone = window.matchMedia(PHONE_QUERY);
+    let frame = 0;
+    let settle;
+    const footerInView = () => {
+      const footer = document.querySelector('footer');
+      return !!footer && footer.getBoundingClientRect().top < window.innerHeight;
+    };
+    const updateRestingState = () => {
+      if (!launchingRef.current) setTucked(phone.matches && footerInView());
+    };
+    const update = () => {
+      frame = 0;
+      clearTimeout(settle);
+      if (!phone.matches || launchingRef.current) {
+        setTucked(false);
+        return;
+      }
+      setTucked(true);
+      settle = setTimeout(() => setTucked(!launchingRef.current && footerInView()), SCROLL_SETTLE_MS);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    updateRestingState();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', updateRestingState);
+    phone.addEventListener('change', updateRestingState);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', updateRestingState);
+      phone.removeEventListener('change', updateRestingState);
+      cancelAnimationFrame(frame);
+      clearTimeout(settle);
+    };
+  }, [launchingRef]);
+
+  return tucked;
+};
+
 const FloatingRocket = ({ isMobileOnly = false, isDesktopOnly = false }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [showBubble, setShowBubble] = useState(false);
@@ -161,6 +216,7 @@ const FloatingRocket = ({ isMobileOnly = false, isDesktopOnly = false }) => {
   const generationRef = useRef(0);
   const launchingRef = useRef(false);
   const clickCountRef = useRef(0);
+  const tucked = useTuckedOnPhone(launchingRef);
 
   // Auto-temptation pulse helper: triggers a shake occasionally to catch the eye
   useEffect(() => {
@@ -282,7 +338,11 @@ const FloatingRocket = ({ isMobileOnly = false, isDesktopOnly = false }) => {
     : "T-Minus 1s... Ready for launch! 🎆";
 
   return (
-    <RocketWrapper $isMobileOnly={isMobileOnly} $isDesktopOnly={isDesktopOnly}>
+    <RocketWrapper
+      $isMobileOnly={isMobileOnly}
+      $isDesktopOnly={isDesktopOnly}
+      data-tucked={tucked && !hasLaunched}
+    >
       <RocketContainer
         data-rocket
         type="button"
