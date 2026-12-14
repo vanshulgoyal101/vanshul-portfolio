@@ -13,7 +13,8 @@
   section animations, smooth in-page navigation.
 - ✅ Sections, in page order: Home · Projects · About · Work · Blog · Contact.
 - ✅ **Contact form** (`useContactForm`) → Formspree, with validation, duplicate-submit
-  guarding, cancellation and visible failures; Toast + ErrorBoundary.
+  guarding, a 15-second timeout, cancellation and persistent result feedback.
+  Unconfirmed delivery preserves the draft and never retries automatically; Toast + ErrorBoundary.
 - ✅ **Self-healing after deploys**: a page whose code a new release removed
   reloads once on its own, then falls back to an error page that keeps the
   navigation (`RouteError`).
@@ -66,7 +67,9 @@
 - ✅ Articles: a ~70-character reading measure, a byline (avatar, date, read
   time, live views, Share), "On this page" contents, an author card and
   "More writings" related posts.
-- ✅ Article sections have stable deep-link ids; posts with three or more
+- ✅ Article sections have stable deep-link ids and keyboard-accessible permalink
+  controls. Share sends a clean canonical URL and falls back to clipboard on
+  system sharing errors. Posts with three or more
   `h2`/`h3` headings show a table of contents (also in the no-JavaScript HTML).
 - ✅ Frontmatter schema (title, slug, summary, date, readTime, category, optional
   updated and tags), read by one parser shared by the app and the build. An

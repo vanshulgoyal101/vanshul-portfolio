@@ -20,8 +20,8 @@ export const headingSlug = (text) =>
     .trim()
     .replace(/[\s-]+/g, '-');
 
-const textOf = (node) =>
-  node.type === 'text' ? node.value : (node.children ?? []).map(textOf).join('');
+export const headingText = (node) =>
+  node.type === 'text' ? node.value : (node.children ?? []).map(headingText).join('');
 
 // Assigns unique ids to h2/h3 elements of a hast tree and returns them in order.
 const assignHeadingIds = (tree) => {
@@ -29,7 +29,7 @@ const assignHeadingIds = (tree) => {
   const headings = [];
   const visit = (node) => {
     if (node.type === 'element' && SECTION_TAGS.has(node.tagName)) {
-      const text = textOf(node).trim();
+      const text = headingText(node).trim();
       const base = headingSlug(text) || 'section';
       let id = base;
       let suffix = 0;

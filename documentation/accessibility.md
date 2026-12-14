@@ -85,6 +85,10 @@ Manual spot checks for releases: tab through every route, test with VoiceOver
   input background);
   `#ef4444` failed AA. The submit button disables and reads "Launching..."
   during a request, and double submits are ignored.
+- `aria-busy` exposes the pending request. A persistent result note describes
+  the form through `aria-describedby`; the existing toast is the sole live
+  announcement, avoiding duplicate announcements. A 15-second timeout unlocks
+  the fields without discarding the message.
 
 ## Status messages
 
@@ -134,6 +138,7 @@ Tokens are in `src/styles/GlobalStyles.js` (see [styles.md](styles.md#colour)).
 
 - `<MotionConfig reducedMotion="user">` makes Framer Motion drop transforms
   under `prefers-reduced-motion` and keep opacity fades.
+  Article entry additionally skips its opacity fade so text is immediately readable.
 - CSS (`GlobalStyles.js`) disables transitions with a true `0s` duration and
   delay, and shortens keyframe animations to a single 0.01ms run. A tiny
   non-zero transition duration would make every property of every element

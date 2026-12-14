@@ -167,6 +167,23 @@ describe('BlogPost', () => {
     }
   });
 
+  it('gives each section a named permalink without changing its heading name or nesting authored links', () => {
+    const original = sample.content;
+    sample.content = '## A *formatted* section\n\nText.\n\n### [An external source](https://example.com)\n\nText.\n\n## A *formatted* section\n\nMore.';
+    try {
+      renderAt(`/blog/${sample.slug}/`);
+      for (const { id, text, level } of articleHeadings(sample.content)) {
+        const heading = document.getElementById(id);
+        expect(heading.tagName).toBe(`H${level}`);
+        expect(heading).toHaveAccessibleName(text);
+        expect(within(heading).getByRole('link', { name: `Link to ${text}` })).toHaveAttribute('href', `#${id}`);
+      }
+      expect(document.querySelector('a a')).toBeNull();
+    } finally {
+      sample.content = original;
+    }
+  });
+
   it('omits the table of contents for a short post', () => {
     const short = posts.find((post) => articleHeadings(post.content).length < MIN_TOC_HEADINGS);
     renderAt(`/blog/${short.slug}/`);
@@ -230,33 +247,53 @@ describe('BlogPost sharing', () => {
     await waitFor(() => expect(shareSheet).toHaveBeenCalledWith({
       title: sample.title,
       text: sample.summary,
-      url: window.location.href,
+      url: `${SITE_URL}/blog/${sample.slug}/`,
     }));
     expect(screen.queryByText('Link copied')).toBeNull();
   });
 
-  it('stays quiet when the visitor dismisses the share sheet, but logs real failures', async () => {
+  it('stays quiet on share-sheet dismissal and copies the canonical link on a real failure', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const shareSheet = vi.fn()
       .mockRejectedValueOnce(Object.assign(new Error('Share canceled'), { name: 'AbortError' }))
       .mockRejectedValueOnce(new Error('Permission denied'));
     provide('share', shareSheet);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    provide('clipboard', { writeText });
     renderAt(`/blog/${sample.slug}/`);
 
     await act(async () => share());
     expect(error).not.toHaveBeenCalled();
+    expect(writeText).not.toHaveBeenCalled();
 
     await act(async () => share());
     expect(error).toHaveBeenCalledWith('Error sharing:', expect.objectContaining({ message: 'Permission denied' }));
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(`${SITE_URL}/blog/${sample.slug}/`);
+    expect(screen.getByText('Link copied')).toBeInTheDocument();
   });
 
-  it('copies the link and confirms it when there is no share sheet', async () => {
+  it('copies a clean canonical URL rather than a tracking query or fragment', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     provide('clipboard', { writeText });
-    renderAt(`/blog/${sample.slug}/`);
+    renderAt(`/blog/${sample.slug}/?utm_source=newsletter#private-fragment`);
     share();
     expect(await screen.findByText('Link copied')).toBeInTheDocument();
-    expect(writeText).toHaveBeenCalledWith(window.location.href);
+    expect(writeText).toHaveBeenCalledWith(`${SITE_URL}/blog/${sample.slug}/`);
+  });
+
+  it('ignores repeated Share clicks and suppresses a late fallback after leaving the article', async () => {
+    let rejectShare;
+    const shareSheet = vi.fn(() => new Promise((_, reject) => { rejectShare = reject; }));
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    provide('share', shareSheet);
+    provide('clipboard', { writeText });
+    const { unmount } = renderAt(`/blog/${sample.slug}/`);
+    share();
+    share();
+    expect(shareSheet).toHaveBeenCalledOnce();
+    unmount();
+    await act(async () => rejectShare(new Error('Late share failure')));
+    expect(writeText).not.toHaveBeenCalled();
   });
 
   it('explains how to copy the link by hand when the clipboard is blocked', async () => {

@@ -6,6 +6,7 @@ import { parseRuntimeConfig } from '../lib/runtimeConfig';
 const { contactEndpoint: CONTACT_ENDPOINT } = parseRuntimeConfig(import.meta.env);
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SUBMISSION_TIMEOUT_MS = 15000;
 
 // Submit-time validation: every field is required (whitespace does not count),
 // and the email must look like an address. Empty-required errors surface on
@@ -26,6 +27,7 @@ export const useContactForm = (initialState = { name: '', email: '', message: ''
   const [formState, setFormState] = useState(initialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const [feedback, setFeedback] = useState(null);
   const requestRef = useRef(null);
 
   useEffect(() => () => {
@@ -36,6 +38,7 @@ export const useContactForm = (initialState = { name: '', email: '', message: ''
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormState((prev) => ({ ...prev, [name]: value }));
+    setFeedback((prev) => prev?.type === 'success' ? null : prev);
     if (name === 'email') {
       const valid = !value.trim() || EMAIL_RE.test(value.trim());
       setErrors((prev) => ({ ...prev, email: valid ? '' : 'Please enter a valid email address.' }));
@@ -47,6 +50,7 @@ export const useContactForm = (initialState = { name: '', email: '', message: ''
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (requestRef.current) return;
+    setFeedback(null);
 
     const next = {
       name: fieldError('name', formState.name),
@@ -66,12 +70,29 @@ export const useContactForm = (initialState = { name: '', email: '', message: ''
     requestRef.current = request;
     setIsSubmitting(true);
     const submission = Object.fromEntries(Object.entries(formState).map(([key, value]) => [key, value.trim()]));
+    const report = (type, title, message) => {
+      setFeedback({ type, title, message });
+      (type === 'success' ? showSuccess : showError)(title, message);
+    };
+    const timeout = setTimeout(() => {
+      if (requestRef.current !== request) return;
+      request.abort();
+      requestRef.current = null;
+      setIsSubmitting(false);
+      report(
+        'error',
+        'Still waiting for a signal',
+        "We couldn't confirm delivery. Your message is still here. Please wait before retrying; it may already have reached my inbox."
+      );
+    }, SUBMISSION_TIMEOUT_MS);
+    request.signal.addEventListener('abort', () => clearTimeout(timeout), { once: true });
 
     try {
       const response = await fetch(CONTACT_ENDPOINT, {
         method: 'POST',
         signal: request.signal,
         headers: {
+          Accept: 'application/json',
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -83,25 +104,29 @@ export const useContactForm = (initialState = { name: '', email: '', message: ''
 
       if (request.signal.aborted) return;
       if (response.ok) {
-        showSuccess(
+        report(
+          'success',
           'Message launched 🚀',
           "It's in orbit and headed for my inbox. I'll get back to you soon!"
         );
         setFormState(initialState);
         setErrors({});
       } else {
-        showError(
+        report(
+          'error',
           'Houston, we have a problem',
-          'Failed to send your message. Please try again or email me directly.'
+          'Failed to send your message. Your message is still here; please try again later.'
         );
       }
     } catch {
       if (request.signal.aborted) return;
-      showError(
+      report(
+        'error',
         'Lost signal',
-        'Unable to send message. Please check your connection and try again.'
+        "We couldn't confirm delivery. Your message is still here. Check your connection before retrying; it may already have been sent."
       );
     } finally {
+      clearTimeout(timeout);
       if (requestRef.current === request) {
         requestRef.current = null;
         setIsSubmitting(false);
@@ -113,6 +138,7 @@ export const useContactForm = (initialState = { name: '', email: '', message: ''
     formState,
     isSubmitting,
     errors,
+    feedback,
     emailError: errors.email || '',
     handleChange,
     handleSubmit,

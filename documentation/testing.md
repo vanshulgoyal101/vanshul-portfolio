@@ -189,6 +189,14 @@ It captures greeting and revealed-page screenshots on desktop and mobile.
 and direct `#section` URLs, and requires each heading to land below the fixed
 header. Without JavaScript, it checks that the prerendered article keeps the
 same contents list and working anchors.
+It also tests section permalink focus, 44px targets, keyboard activation and
+reloads; mocked share-sheet failure with a canonical clipboard fallback; and
+the absence of an article opacity reveal under reduced motion.
+
+`e2e/contact.spec.js` stalls a mocked submission, waits for the real 15-second
+timeout, checks draft preservation and persistent accessible
+feedback, then explicitly retries. It does not send a real message. Hook tests
+also deliver stale responses during a newer request and verify unmount cleanup.
 
 `e2e/shelf.spec.js` covers the homepage shelf card, separate Books and Essays
 collections, source link semantics and target sizes, collection hash navigation

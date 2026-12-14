@@ -216,6 +216,24 @@ const ValidationError = styled.p`
   color: var(--color-danger);
 `;
 
+const FormFeedback = styled.div`
+  padding: 1rem;
+  border-left: 3px solid ${({ $error }) => $error ? 'var(--color-danger)' : 'var(--color-accent-primary)'};
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-primary);
+
+  strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-ink);
+  }
+
+  p {
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+`;
+
 const SubmitButton = styled(Button)`
   width: 100%;
   min-height: 52px;
@@ -245,7 +263,7 @@ const contactInfo = [
 ];
 
 const Contact = () => {
-  const { formState, isSubmitting, errors, handleChange, handleSubmit } = useContactForm();
+  const { formState, isSubmitting, errors, feedback, handleChange, handleSubmit } = useContactForm();
 
   return (
     <ContactSection>
@@ -305,7 +323,7 @@ const Contact = () => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
           >
-            <ContactForm onSubmit={handleSubmit} noValidate>
+            <ContactForm onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} aria-describedby={feedback ? 'contact-feedback' : undefined}>
               <FormGroup>
                 <FormLabel htmlFor="name">Your Name</FormLabel>
                 <FormInput
@@ -372,6 +390,12 @@ const Contact = () => {
                   </>
                 )}
               </SubmitButton>
+              {feedback && (
+                <FormFeedback id="contact-feedback" role="note" $error={feedback.type === 'error'}>
+                  <strong>{feedback.title}</strong>
+                  <p>{feedback.message}</p>
+                </FormFeedback>
+              )}
             </ContactForm>
           </ContactFormWrapper>
         </ContactGrid>

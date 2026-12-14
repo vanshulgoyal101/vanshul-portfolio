@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import Contact from './Contact';
 import { ToastProvider } from '../Toast';
 
@@ -50,6 +50,39 @@ describe('Contact', () => {
     fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hello there, nice work.' } });
     fireEvent.click(screen.getByRole('button', { name: /Send Message/i }));
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+  });
+
+  it('keeps confirmation in the form after its notification is dismissed', async () => {
+    renderContact();
+    fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Ada' } });
+    fireEvent.change(screen.getByLabelText('Email Address'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hello there.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send Message/i }));
+    const feedback = await screen.findByRole('note');
+    fireEvent.click(screen.getByRole('button', { name: 'Close notification' }));
+    expect(within(feedback).getByText('Message launched 🚀')).toBeInTheDocument();
+    expect(screen.getByLabelText('Message')).toHaveValue('');
+    expect(screen.getByLabelText('Message').closest('form')).toHaveAttribute('aria-describedby', 'contact-feedback');
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Another idea' } });
+    expect(screen.queryByRole('note')).toBeNull();
+  });
+
+  it('exposes pending state, then keeps a rejected message editable with inline guidance', async () => {
+    let finish;
+    global.fetch.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    renderContact();
+    fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Ada' } });
+    fireEvent.change(screen.getByLabelText('Email Address'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hello there.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send Message/i }));
+    const message = screen.getByLabelText('Message');
+    expect(message.closest('form')).toHaveAttribute('aria-busy', 'true');
+    expect(message).toBeDisabled();
+    await act(async () => finish({ ok: false }));
+    expect(message.closest('form')).toHaveAttribute('aria-busy', 'false');
+    expect(message).toBeEnabled();
+    expect(message).toHaveValue('Hello there.');
+    expect(screen.getByRole('note')).toHaveTextContent('Your message is still here');
   });
 
   it('takes focus to the first invalid field and ties each error to its field', () => {

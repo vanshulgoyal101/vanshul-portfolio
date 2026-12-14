@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import styled from 'styled-components';
-import { m } from 'framer-motion';
-import { HiArrowLeft, HiArrowRight, HiOutlineShare } from 'react-icons/hi';
+import { m, useReducedMotion } from 'framer-motion';
+import { HiArrowLeft, HiArrowRight, HiOutlineLink, HiOutlineShare } from 'react-icons/hi';
 import ReactMarkdown from 'react-markdown';
 
 import PageLayout from '../components/ui/PageLayout';
@@ -16,7 +16,7 @@ import { loadBlogBySlug } from '../utils/blogPostLoader';
 import { getRelatedPosts, formatPostDate } from '../utils/blogUtils';
 import { formatViews } from '../utils/blogViews';
 import { parseTags, postDate, postLastModified, postPublishedAt } from '../utils/seoValues';
-import { articleHeadings, rehypeHeadingIds, MIN_TOC_HEADINGS } from '../utils/articleHeadings';
+import { articleHeadings, headingText, rehypeHeadingIds, MIN_TOC_HEADINGS } from '../utils/articleHeadings';
 import { classifyLink } from '../utils/links';
 import { useBlogView } from '../hooks/useBlogViews';
 import { useSeo } from '../hooks/useSeo';
@@ -285,6 +285,38 @@ const AuthorCard = styled.div`
   }
 `;
 
+const SectionLink = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 0.25rem;
+  vertical-align: middle;
+  border-radius: var(--radius-sm);
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  &:hover {
+    background: var(--color-accent-soft);
+  }
+`;
+
+const LinkedHeading = ({ level: Tag, node, id, children, ...props }) => {
+  const text = headingText(node).trim();
+  return (
+    <Tag {...props} id={id} aria-label={text}>
+      {children}
+      <SectionLink href={`#${id}`} aria-label={`Link to ${text}`}>
+        <HiOutlineLink aria-hidden="true" />
+      </SectionLink>
+    </Tag>
+  );
+};
+
 const CardLabel = styled.p`
   ${eyebrow}
   color: var(--color-text-muted);
@@ -326,6 +358,8 @@ const RelatedHeader = styled.div`
 // Links to this site stay in the app, so a cross-link keeps the reader's tab;
 // outside sources open in a new tab without leaving the article.
 const markdownComponents = {
+  h2: (props) => <LinkedHeading level="h2" {...props} />,
+  h3: (props) => <LinkedHeading level="h3" {...props} />,
   // `node` is react-markdown's AST node; keep it off the DOM element.
   a: ({ node, href, ...props }) => {
     const link = classifyLink(href);
@@ -338,6 +372,8 @@ const markdownComponents = {
 const BlogPost = () => {
   const { slug } = useParams();
   const { showSuccess, showError } = useToast();
+  const reducedMotion = useReducedMotion();
+  const shareAttempt = useRef(null);
   const blog = loadBlogBySlug(slug);
   const views = useBlogView(blog ? slug : null);
   const related = useMemo(() => (blog ? getRelatedPosts(loadBlogPosts(), blog, 3) : []), [blog]);
@@ -376,28 +412,34 @@ const BlogPost = () => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    return () => { shareAttempt.current = null; };
   }, [slug]);
 
   const handleShare = async () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: blog?.title || 'Blog Post',
-          text: blog?.summary || '',
-          url,
-        });
-      } catch (err) {
-        if (err?.name !== 'AbortError') console.error('Error sharing:', err);
-      }
-      return;
-    }
-
+    if (shareAttempt.current) return;
+    const attempt = {};
+    shareAttempt.current = attempt;
+    const url = `${SITE_URL}${postPath(blog.slug)}`;
     try {
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: blog.title, text: blog.summary || '', url });
+          return;
+        } catch (err) {
+          if (shareAttempt.current !== attempt || err?.name === 'AbortError') return;
+          console.error('Error sharing:', err);
+        }
+      }
       await navigator.clipboard.writeText(url);
-      showSuccess('Link copied', 'The post link is now on your clipboard.');
+      if (shareAttempt.current === attempt) {
+        showSuccess('Link copied', 'The post link is now on your clipboard.');
+      }
     } catch {
-      showError('Could not copy link', 'Copy the URL from your browser address bar instead.');
+      if (shareAttempt.current === attempt) {
+        showError('Could not copy link', 'Copy the URL from your browser address bar instead.');
+      }
+    } finally {
+      if (shareAttempt.current === attempt) shareAttempt.current = null;
     }
   };
 
@@ -430,7 +472,7 @@ const BlogPost = () => {
   return (
     <PageLayout width="reading">
       {backLink}
-      <m.article initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+      <m.article initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reducedMotion ? 0 : 0.3 }}>
         <PageHeader label={blog.category} title={blog.title} lede={blog.summary}>
           <Byline>
             <Avatar src={PROFILE.avatar} alt="" width="44" height="44" decoding="async" />

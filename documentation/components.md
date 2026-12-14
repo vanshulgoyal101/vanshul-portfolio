@@ -130,7 +130,9 @@ a numbered mono eyebrow inside a centred h2, followed by a lede.
 - A definition list (`dl`) of location, current position and languages from
   `PROFILE`, plus social icon links.
 - The Formspree form card, driven by `useContactForm`:
-  - validation, a duplicate-submit guard, cancellation and toasts
+  - validation, a duplicate-submit guard, a 15-second timeout, cancellation and toasts
+  - persistent result text below the submit button, with uncertain-delivery guidance
+    on timeout/network failure; failed requests retain the entered message
   - `noValidate`, so the form's own messages replace the browser bubbles
   - invalid fields set `aria-invalid` and show `#b91c1c` messages, which meet
     AA contrast
@@ -143,7 +145,7 @@ page's single `<main>`. Their titles use `PageHeader`.
 | Page | File | Notes |
 | --- | --- | --- |
 | Archive | `pages/BlogIndex.jsx` | "Archive · N posts" eyebrow above the "Writings" title; links to the RSS feed (`/feed.xml`) and the reading list. Posts are grouped by year (h2, sticky above 640px) and listed newest first with `PostList`, with view counts when available. Uses the shared `blogIndexJsonLd`. |
-| Article | `pages/BlogPost.jsx` | Opens with "Back to Blog" (`/blog/`), the category eyebrow, the title and the summary as a dek. Then a byline (avatar, author, `<time>`, read time, live view count, Share via the Web Share API or clipboard) and an "On this page" list for posts with three or more `h2`/`h3` headings. The markdown body has stable `h2`/`h3` ids. It ends with an author card linking to `/#about` and "More writings" (three related posts from `getRelatedPosts` and an "All posts" link). Emits `postJsonLd`. Unknown slugs get a noindex "Blog Post Not Found" state with a "Browse all posts" button. |
+| Article | `pages/BlogPost.jsx` | Opens with "Back to Blog" (`/blog/`), the category eyebrow, the title and the summary as a dek. Then a byline (avatar, author, `<time>`, read time, live view count, Share via the Web Share API or clipboard) and an "On this page" list for posts with three or more `h2`/`h3` headings. The markdown body has stable `h2`/`h3` ids and named, keyboard-accessible permalink controls. Share uses the canonical URL without queries/fragments and falls back to copying when the system share sheet fails (not when dismissed). Reduced-motion readers skip the article fade entirely. It ends with an author card linking to `/#about` and "More writings" (three related posts from `getRelatedPosts` and an "All posts" link). Emits `postJsonLd`. Unknown slugs get a noindex "Blog Post Not Found" state with a "Browse all posts" button. |
 | Project story | `pages/ProjectPage.jsx` | `/projects/<id>/` for each `FEATURED_PROJECTS` entry. "All projects" (`/#projects`), the role as eyebrow, the title, the story summary as lede, the 8:5 project image, "Key facts" (the card stats plus `story.facts`), "In short" (the four `CASE_STUDY_FIELDS`), the story sections, the live link and source code link (when public), and a "More projects" nav linking to the other stories and back to `/#projects`. Copy comes from `constants/projectStories.js`. Emits `projectJsonLd`. Unknown ids render `NotFound`. |
 | Reading list | `pages/ReadingList.jsx` | "Back to Writings" (`/#blog`), a header with Books/Essays pills, a numbered two-column book catalogue and an essay list with source hostnames from `constants/books.js`. Deep links to `#books`, `#essays` and `#shelf-top`. |
 | Dashboard | `pages/Dashboard.jsx` | Private analytics UI; see [analytics.md](analytics.md). |

@@ -17,6 +17,7 @@ const {
   formState,      // { name, email, message }
   isSubmitting,   // boolean — true while the request is in flight
   errors,         // { name?, email?, message? } — per-field messages ('' or absent when valid)
+  feedback,       // { type, title, message } or null — persistent submission result
   emailError,     // string — errors.email, or '' when valid
   handleChange,   // (event) => void — controlled-input change handler
   handleSubmit,   // (event) => Promise<void> — validates, then submits
@@ -36,11 +37,18 @@ site's Formspree form (`https://formspree.io/f/xgvzkqob`).
   If any field is invalid it sets `errors`, moves focus to the first invalid
   field (name, then email, then message) and shows a "Not quite ready for
   launch" error toast without sending anything.
-- A valid form POSTs JSON with the trimmed fields plus `_replyto` (the email)
+- A valid form POSTs JSON, requests a JSON response, and sends the trimmed fields plus `_replyto` (the email)
   and `_subject` (`Portfolio Contact: <name>`). Success shows a "Message
   launched 🚀" toast and resets the form; an error response ("Houston, we have
   a problem") or a network failure ("Lost signal") shows an error toast and
   keeps the entered values so the user can retry.
+- Results also remain below the submit button after the toast dismisses. Editing
+  a new message clears the previous success; beginning a new submission clears
+  the previous result.
+- After 15 seconds without a response, the client aborts, re-enables the form and
+  preserves the draft. It explains that delivery is unconfirmed and a retry
+  could duplicate the message. There is no automatic retry. Late completion of
+  the timed-out request cannot clear a newer draft or interrupt a retry.
 - An in-flight ref prevents duplicate requests before React renders the disabled
   button. Unmount aborts the client request and suppresses late toasts/state updates.
   Aborting the client does not guarantee a message already received by the server

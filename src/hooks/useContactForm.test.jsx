@@ -20,7 +20,65 @@ describe('useContactForm', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('unlocks a timed-out form at 15 seconds, preserves the draft and ignores its late response during a retry', async () => {
+    vi.useFakeTimers();
+    const notices = { showSuccess: vi.fn(), showError: vi.fn() };
+    vi.spyOn(toast, 'useToast').mockReturnValue(notices);
+    const responses = [];
+    global.fetch.mockImplementation(() => new Promise(resolve => responses.push(resolve)));
+    const initial = { name: 'Grace', email: 'grace@example.com', message: 'Hi' };
+    const { result } = renderContactForm(initial);
+    let first;
+    act(() => { first = result.current.handleSubmit({ preventDefault: vi.fn() }); });
+    const signal = global.fetch.mock.calls[0][1].signal;
+
+    act(() => vi.advanceTimersByTime(14999));
+    expect(result.current.isSubmitting).toBe(true);
+    expect(notices.showError).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(signal.aborted).toBe(true);
+    expect(result.current.isSubmitting).toBe(false);
+    expect(result.current.formState).toEqual(initial);
+    expect(result.current.feedback).toMatchObject({ type: 'error', title: 'Still waiting for a signal' });
+    expect(result.current.feedback.message).toContain('may already have reached my inbox');
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    let retry;
+    act(() => { retry = result.current.handleSubmit({ preventDefault: vi.fn() }); });
+    expect(result.current.feedback).toBeNull();
+    await act(async () => { responses[0]({ ok: true }); await first; });
+    expect(result.current.isSubmitting).toBe(true);
+    expect(result.current.formState).toEqual(initial);
+    expect(notices.showSuccess).not.toHaveBeenCalled();
+    await act(async () => { responses[1]({ ok: true }); await retry; });
+    expect(result.current.isSubmitting).toBe(false);
+    expect(result.current.feedback.type).toBe('success');
+    expect(notices.showSuccess).toHaveBeenCalledOnce();
+    expect(notices.showError).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => result.current.handleChange(changeEvent('message', 'A new message')));
+    expect(result.current.feedback).toBeNull();
+  });
+
+  it('cancels the timeout on unmount without notifying or reviving the form', async () => {
+    vi.useFakeTimers();
+    const notices = { showSuccess: vi.fn(), showError: vi.fn() };
+    vi.spyOn(toast, 'useToast').mockReturnValue(notices);
+    let finish;
+    global.fetch.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    const { result, unmount } = renderContactForm({ name: 'Grace', email: 'grace@example.com', message: 'Hi' });
+    let pending;
+    act(() => { pending = result.current.handleSubmit({ preventDefault: vi.fn() }); });
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => vi.advanceTimersByTime(15000));
+    await act(async () => { finish({ ok: true }); await pending; });
+    expect(notices.showSuccess).not.toHaveBeenCalled();
+    expect(notices.showError).not.toHaveBeenCalled();
   });
 
   it('initializes with the default empty state', () => {
@@ -136,6 +194,7 @@ describe('useContactForm', () => {
     const [url, options] = global.fetch.mock.calls[0];
     expect(url).toContain('formspree.io');
     expect(options.method).toBe('POST');
+    expect(options.headers.Accept).toBe('application/json');
     const body = JSON.parse(options.body);
     expect(body.email).toBe('grace@example.com');
     expect(body._replyto).toBe('grace@example.com');
@@ -159,6 +218,7 @@ describe('useContactForm', () => {
 
     expect(global.fetch).toHaveBeenCalledOnce();
     expect(result.current.formState.name).toBe('Grace');
+    expect(result.current.feedback).toMatchObject({ type: 'error', title: 'Houston, we have a problem' });
   });
 
   it('handles a network error without throwing', async () => {
