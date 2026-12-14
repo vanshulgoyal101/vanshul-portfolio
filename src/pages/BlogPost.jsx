@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { HiArrowLeft, HiArrowRight, HiOutlineShare } from 'react-icons/hi';
 import ReactMarkdown from 'react-markdown';
 
@@ -430,7 +430,7 @@ const BlogPost = () => {
   return (
     <PageLayout width="reading">
       {backLink}
-      <motion.article initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+      <m.article initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
         <PageHeader label={blog.category} title={blog.title} lede={blog.summary}>
           <Byline>
             <Avatar src={PROFILE.avatar} alt="" width="44" height="44" decoding="async" />
@@ -485,7 +485,7 @@ const BlogPost = () => {
             </TextLink>
           </div>
         </AuthorCard>
-      </motion.article>
+      </m.article>
 
       {related.length > 0 && (
         <Related aria-labelledby="more-writings">

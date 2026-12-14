@@ -9,26 +9,26 @@ import { magneticOffset } from '../../utils/magnetic';
 vi.mock('framer-motion', async (importOriginal) => {
   const React = await import('react');
   const original = await importOriginal();
+  const div = React.forwardRef(function MotionDiv({ style: { x, y, ...style }, ...props }, ref) {
+    const element = React.useRef(null);
+    React.useImperativeHandle(ref, () => element.current);
+    React.useEffect(() => {
+      const update = () => {
+        element.current.dataset.x = x.get();
+        element.current.dataset.y = y.get();
+      };
+      update();
+      const stopX = x.on('change', update);
+      const stopY = y.on('change', update);
+      return () => { stopX(); stopY(); };
+    }, [x, y]);
+    return <div ref={element} style={style} {...props} />;
+  });
   return {
     ...original,
     useSpring: original.useMotionValue,
-    motion: {
-      div: React.forwardRef(function MotionDiv({ style: { x, y, ...style }, ...props }, ref) {
-        const element = React.useRef(null);
-        React.useImperativeHandle(ref, () => element.current);
-        React.useEffect(() => {
-          const update = () => {
-            element.current.dataset.x = x.get();
-            element.current.dataset.y = y.get();
-          };
-          update();
-          const stopX = x.on('change', update);
-          const stopY = y.on('change', update);
-          return () => { stopX(); stopY(); };
-        }, [x, y]);
-        return <div ref={element} style={style} {...props} />;
-      }),
-    },
+    motion: { div },
+    m: { div },
   };
 });
 

@@ -21,6 +21,11 @@ const MainContent = styled.main`
 const SectionWrapper = styled.div`
   width: 100%;
   position: relative;
+
+  &:not(#home) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1000px;
+  }
 `;
 
 const HOME_JSON_LD = JSON.stringify(homeJsonLd({

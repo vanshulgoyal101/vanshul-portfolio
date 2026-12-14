@@ -124,8 +124,8 @@ article's JSON-LD `datePublished`/`dateModified` must equal its
 `article:published_time`/`article:modified_time` (modified never before
 published). Finally, the gzipped JS and CSS a page loads up front (entry
 script, module preloads and stylesheets) must stay within
-`FIRST_LOAD_BUDGET_KB` (205 KB; the heaviest page measured 173.2 KB after
-the lazy-homepage and metadata-index integration in November 2026),
+`FIRST_LOAD_BUDGET_KB` (205 KB; the heaviest page measured 159.8 KB after
+the `LazyMotion`/`m.*` integration in December 2026),
 so an accidental heavy import fails the build. It also requires the IndexNow
 key file at the root of `dist/`. Playwright
 starts a production preview on port 4327 and tests desktop and mobile Chromium.
@@ -181,7 +181,8 @@ with painted content.
 
 `e2e/boot.spec.js` checks visible multilingual greetings through Welcome, the
 centered Projects text, inert content and scroll-lock release, About deep links
-after the intro, no replay on internal navigation, and reduced-motion bypass.
+after the intro, no replay on internal navigation or reload, and reduced-motion
+bypass.
 It captures greeting and revealed-page screenshots on desktop and mobile.
 
 `e2e/article.spec.js` opens a long article, follows its "On this page" links

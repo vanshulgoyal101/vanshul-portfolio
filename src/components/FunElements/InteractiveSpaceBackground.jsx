@@ -28,6 +28,8 @@ const InteractiveSpaceBackground = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let animationFrameId = null;
+    let lastRenderTime = 0;
+    const frameInterval = 1000 / 30;
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight + 100);
 
@@ -133,9 +135,14 @@ const InteractiveSpaceBackground = () => {
     window.addEventListener('click', handleGlobalClick);
 
     // Render loop
-    const render = () => {
+    const render = (time = 0) => {
       animationFrameId = null;
       if (document.hidden) return;
+      if (time - lastRenderTime < frameInterval) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
+      lastRenderTime = time;
       ctx.clearRect(0, 0, width, height);
 
       // 0. Draw floating background planets (slow and low-contrast to not distract)

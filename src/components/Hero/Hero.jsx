@@ -1,7 +1,7 @@
 // src/components/Hero/Hero.jsx
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { HiArrowRight } from 'react-icons/hi';
 
 import Magnetic from '../FunElements/Magnetic';
@@ -52,7 +52,7 @@ const HeroContainer = styled.div`
   }
 `;
 
-const HeroContent = styled(motion.div)`
+const HeroContent = styled(m.div)`
   min-width: 0;
   max-width: 40rem;
 
@@ -72,7 +72,7 @@ const SceneArea = styled.div`
   }
 `;
 
-const Eyebrow = styled(motion.p)`
+const Eyebrow = styled(m.p)`
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
@@ -94,7 +94,7 @@ const Dot = styled.span`
   flex-shrink: 0;
 `;
 
-const Title = styled(motion.h1)`
+const Title = styled(m.h1)`
   margin-bottom: 1.25rem;
   font-size: clamp(2.5rem, 10vw, 4.5rem);
   font-weight: 700;
@@ -103,7 +103,7 @@ const Title = styled(motion.h1)`
   color: var(--color-ink);
 `;
 
-const Summary = styled(motion.p)`
+const Summary = styled(m.p)`
   max-width: 34rem;
   margin-bottom: 1.25rem;
   font-size: clamp(1.0625rem, 2.2vw, 1.3125rem);
@@ -115,7 +115,7 @@ const Summary = styled(motion.p)`
   }
 `;
 
-const Credentials = styled(motion.p)`
+const Credentials = styled(m.p)`
   margin-bottom: 2rem;
   font-size: 0.9375rem;
   line-height: 1.6;
@@ -151,7 +151,7 @@ const Separator = styled.span`
   color: var(--color-text-muted);
 `;
 
-const Actions = styled(motion.div)`
+const Actions = styled(m.div)`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -174,7 +174,7 @@ const Actions = styled(motion.div)`
   }
 `;
 
-const SocialLinks = styled(motion.div)`
+const SocialLinks = styled(m.div)`
   display: flex;
   justify-content: flex-start;
   gap: 0.625rem;

@@ -149,6 +149,10 @@ documentation/         # This documentation
   ambient four also wait for the boot loader and the ambient-motion switch,
   and the hero scene only loads above 1024px when its reserved area enters the
   viewport. Direct lower-section visits defer the three.js download.
+- **Reduced render work**: homepage sections below the hero use
+  `content-visibility: auto`, and the ambient 2D starfield draws at no more than
+  30 FPS. The multilingual intro runs once per tab session rather than delaying
+  every reload.
 - **Lazy routes**: `Home`, `BlogPost`, `BlogIndex`, `ReadingList`, `ProjectPage` and
   `Dashboard` are `React.lazy` chunks, so the markdown renderer, the project
   stories (`constants/projectStories.js`) and the dashboard stay off the
@@ -164,7 +168,8 @@ documentation/         # This documentation
 - **Manual chunking**: `vite.config.js` splits vendors (`vite-preload`, react,
   framer-motion, styled-components, three core, three-react, icons, markdown,
   supabase) for better caching. three.js is unavoidably the largest chunk and
-  is isolated.
+  is isolated. Motion uses `LazyMotion` plus `m.*` components so unused
+  drag/layout features tree-shake out of the eager vendor chunk.
 - **Lazy services**: supabase-js loads on first use through `getSupabase()`,
   never on first paint. `verify:build` fails the build if any published page
   eagerly loads the three.js, markdown, supabase, dashboard, homepage or hero-scene

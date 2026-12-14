@@ -15,20 +15,20 @@ describe('BootLoader', () => {
     expect(container.textContent.trim().length).toBeGreaterThan(0);
   });
 
-  it('cycles eight greetings, ends with Welcome, and completes once after fading', () => {
+  it('cycles six greetings, ends with Welcome, and completes once after fading', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
     const { container, unmount } = render(<BootLoader onComplete={onComplete} />);
     const greetings = new Set();
-    for (let step = 0; step < 8; step++) {
+    for (let step = 0; step < 6; step++) {
       greetings.add(container.querySelector('[data-greeting-word]').textContent);
-      act(() => vi.advanceTimersByTime(220));
+      act(() => vi.advanceTimersByTime(140));
     }
-    expect(greetings.size).toBe(8);
+    expect(greetings.size).toBe(6);
     expect(container.querySelector('[data-greeting-word]')).toHaveTextContent('Welcome');
-    act(() => vi.advanceTimersByTime(440));
+    act(() => vi.advanceTimersByTime(280));
     expect(onComplete).not.toHaveBeenCalled();
-    act(() => vi.advanceTimersByTime(500));
+    act(() => vi.advanceTimersByTime(300));
     expect(onComplete).toHaveBeenCalledTimes(1);
     unmount();
     expect(vi.getTimerCount()).toBe(0);

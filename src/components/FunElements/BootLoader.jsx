@@ -1,11 +1,11 @@
 // src/components/FunElements/BootLoader.jsx
 import { useState, useEffect, useRef, useCallback } from 'react';
 import styled from 'styled-components';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 
 // ─── Styled Components ────────────────────────────────────────────────────────
 
-const LoaderWrapper = styled(motion.div)`
+const LoaderWrapper = styled(m.div)`
   position: fixed;
   inset: 0;
   background-color: var(--color-bg-primary);
@@ -31,7 +31,7 @@ const GreetingContainer = styled.div`
   height: 180px;
 `;
 
-const GreetingWord = styled(motion.h1)`
+const GreetingWord = styled(m.h1)`
   font-family: var(--font-display);
   font-size: 6rem;
   font-weight: 800;
@@ -43,7 +43,7 @@ const GreetingWord = styled(motion.h1)`
   @media (max-width: 768px) { font-size: 3rem; }
 `;
 
-const LangLabel = styled(motion.p)`
+const LangLabel = styled(m.p)`
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-text-muted);
@@ -56,7 +56,7 @@ const LangLabel = styled(motion.p)`
   gap: 10px;
 `;
 
-const Dot = styled(motion.span)`
+const Dot = styled(m.span)`
   display: inline-block;
   width: 5px;
   height: 5px;
@@ -87,10 +87,11 @@ const ALL_GREETINGS = [
 ];
 
 // How long each greeting is visible (word-switch interval in ms)
-const STEP_MS = 220;
-const MAX_BOOT_MS = 3500;
+const STEP_MS = 140;
+const EXIT_MS = 300;
+const MAX_BOOT_MS = 2000;
 // Number of random greetings to show before the final "Welcome"
-const SHOW_COUNT = 8;
+const SHOW_COUNT = 6;
 // The mandatory closing greeting
 const FINAL = { word: 'Welcome', lang: 'English' };
 
@@ -162,8 +163,7 @@ const BootLoader = ({ onComplete }) => {
   // When exiting is set, wait for exit animation then call onComplete.
   useEffect(() => {
     if (!exiting) return;
-    // 500ms matches the LoaderWrapper exit transition duration.
-    const id = setTimeout(complete, 500);
+    const id = setTimeout(complete, EXIT_MS);
     return () => clearTimeout(id);
   }, [exiting, complete]);
 
@@ -179,7 +179,7 @@ const BootLoader = ({ onComplete }) => {
           key="bootloader"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 0.985 }}
-          transition={{ duration: 0.5, ease: 'easeInOut' }}
+          transition={{ duration: EXIT_MS / 1000, ease: 'easeInOut' }}
         >
           <GreetingContainer aria-hidden="true">
             {/*
@@ -189,7 +189,7 @@ const BootLoader = ({ onComplete }) => {
               always display the same greeting pair — never mismatched.
             */}
             <AnimatePresence mode="wait" key={index === SHOW_COUNT ? 'welcome' : 'greetings'}>
-              <motion.div
+              <m.div
                 key={current ? current.word : index}
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -210,7 +210,7 @@ const BootLoader = ({ onComplete }) => {
                     transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut', delay: 0.55 }}
                   />
                 </LangLabel>
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </GreetingContainer>
         </LoaderWrapper>

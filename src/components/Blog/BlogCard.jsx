@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
@@ -22,7 +22,7 @@ const CardLink = styled(Link)`
   }
 `;
 
-const Card = styled(motion.article)`
+const Card = styled(m.article)`
   display: flex;
   flex-direction: column;
   height: 100%;

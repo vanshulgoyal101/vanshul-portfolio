@@ -1,7 +1,7 @@
 // src/components/About/About.jsx
 import { useState } from 'react';
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { FaGraduationCap, FaCode, FaRocket, FaTrophy, FaReact, FaServer, FaTools, FaJava } from 'react-icons/fa';
 import SectionHeader from '../ui/SectionHeader';
 import { PROFILE, HIGHLIGHTS, SKILL_GROUPS } from '../../constants/profile';
@@ -36,7 +36,7 @@ const AboutGrid = styled.div`
   }
 `;
 
-const AboutContent = styled(motion.div)`
+const AboutContent = styled(m.div)`
   order: 1;
 
   @media (max-width: 1024px) {
@@ -75,7 +75,7 @@ const HighlightText = styled.strong`
   color: var(--color-text-primary);
 `;
 
-const AboutImageContainer = styled(motion.div)`
+const AboutImageContainer = styled(m.div)`
   order: 2;
   width: 100%;
   max-width: 30rem;
@@ -134,7 +134,7 @@ const StatsGrid = styled.ul`
   }
 `;
 
-const StatCard = styled(motion.li)`
+const StatCard = styled(m.li)`
   padding: clamp(1.125rem, 2vw, 1.5rem);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
@@ -196,7 +196,7 @@ const SkillsGrid = styled.div`
   }
 `;
 
-const SkillCategory = styled(motion.div)`
+const SkillCategory = styled(m.div)`
   min-width: 0;
 `;
 

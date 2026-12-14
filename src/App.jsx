@@ -1,8 +1,8 @@
 // src/App.jsx
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import styled from 'styled-components';
-import { MotionConfig, useReducedMotion } from 'framer-motion';
+import { domAnimation, LazyMotion, MotionConfig, useReducedMotion } from 'framer-motion';
 
 import GlobalStyles from './styles/GlobalStyles';
 import { useIdle } from './hooks/useIdle';
@@ -34,6 +34,7 @@ const FloatingRocket = lazy(() => import('./components/FunElements/FloatingRocke
 const SmokeTransition = lazy(() => import('./components/FunElements/SmokeTransition'));
 const RandomTelemetry = lazy(() => import('./components/FunElements/RandomTelemetry'));
 const InteractiveSpaceBackground = lazy(() => import('./components/FunElements/InteractiveSpaceBackground'));
+const BOOT_SEEN_KEY = 'vg.boot-seen';
 
 // Private analytics dashboard — off the critical path.
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -148,7 +149,15 @@ const RedirectBlogSlug = () => {
 
 function App() {
   useAwayTitle();
-  const [isBooting, setIsBooting] = useState(true);
+  const [isBooting, setIsBooting] = useState(() => {
+    try { return sessionStorage.getItem(BOOT_SEEN_KEY) !== 'true'; }
+    catch { return true; }
+  });
+  const finishBoot = useCallback(() => {
+    try { sessionStorage.setItem(BOOT_SEEN_KEY, 'true'); }
+    catch { /* The intro still completes when storage is unavailable. */ }
+    setIsBooting(false);
+  }, []);
   useEffect(() => {
     if (!isBooting) return;
     const previousOverflow = document.body.style.overflow;
@@ -169,12 +178,13 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+    <LazyMotion features={domAnimation} strict>
     <Router>
       <Analytics />
       <ToastProvider>
         <GlobalStyles />
         <KonamiCode motionEnabled={ambientEnabled} />
-        {isBooting && <BootLoader onComplete={() => setIsBooting(false)} />}
+        {isBooting && <BootLoader onComplete={finishBoot} />}
         
         <AppWrapper inert={isBooting} $isBooting={isBooting}>
           <SkipLink href="#main-content">Skip to content</SkipLink>
@@ -223,6 +233,7 @@ function App() {
         </AppWrapper>
       </ToastProvider>
     </Router>
+    </LazyMotion>
     </MotionConfig>
   );
 }

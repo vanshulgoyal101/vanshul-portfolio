@@ -30,7 +30,7 @@ beforeEach(() => {
   installMatchMedia();
 });
 
-// Mock framer-motion across all tests: render `motion.*` elements as plain DOM
+// Mock framer-motion across all tests: render `motion.*`/`m.*` elements as plain DOM
 // nodes and make AnimatePresence render children immediately (its real exit
 // animations keep nodes mounted, which breaks removal assertions). Real hooks
 // such as useScroll/useSpring are preserved via importOriginal.
@@ -76,7 +76,9 @@ vi.mock('framer-motion', async (importOriginal) => {
   return {
     ...original,
     motion,
+    m: motion,
     AnimatePresence: ({ children }) => children,
+    LazyMotion: ({ children }) => children,
   };
 });
 

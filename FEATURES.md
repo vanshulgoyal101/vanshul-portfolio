@@ -108,13 +108,12 @@
   substantive revision dates and collision-free heading anchors.
 - ✅ Enforced frontend/build-helper coverage floors, generated metadata/fragment
   checks, configuration validation, CSP/referrer policy and stamped live smoke.
+- ✅ Smaller first load: every animated surface uses `LazyMotion` and the
+  tree-shakeable `m.*` components. This removes unused drag/layout machinery
+  while preserving the existing animation design.
 
 ## Proposed / potential 🔜
 
-- Smaller first load: the Framer chunk is about 54 KB of the 173.2 KB the heaviest page
-  loads up front. Switching to `LazyMotion` with `m.*` components would defer most of it,
-  but touches every animated component, so it waits for a dedicated pass with
-  browser verification of each animation.
 - Search Console and field Core Web Vitals monitoring: `index.html` already
   carries the Search Console verification tag; confirm the property, submit the
   generated sitemap index, inspect representative indexed URLs and measure

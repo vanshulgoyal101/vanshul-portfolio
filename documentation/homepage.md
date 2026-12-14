@@ -107,14 +107,15 @@ Featured Projects heading and subtitle are centered at every size, matching the
 sections below. Selected work starts in the first viewport at the tested desktop
 and mobile sizes after the intro.
 
-The original multilingual greeting runs once per app load: eight shuffled
-greetings at 220ms intervals, then Welcome and a 500ms fade. Internal navigation
-does not replay it. The underlying app is inert and body scrolling is locked
-until completion; hash navigation waits until the overlay is gone and the route
-has loaded. A single 3.5-second fail-safe prevents delays in the chained greeting
-timers from holding the page on a busy or slow device. Initial deep links land
-instantly; later section clicks scroll smoothly. Reduced-motion visitors bypass
-the sequence. All greeting, exit and fail-safe timers are cleaned up.
+The original multilingual greeting runs once per tab session: six shuffled
+greetings at 140ms intervals, then Welcome and a 300ms fade. Reloads and internal
+navigation do not replay it. The underlying app is inert and body scrolling is
+locked until completion; hash navigation waits until the overlay is gone and the
+route has loaded. A single 2-second fail-safe prevents delays in the chained
+greeting timers from holding the page on a busy or slow device. Initial deep
+links land instantly; later section clicks scroll smoothly. Reduced-motion
+visitors bypass the sequence. All greeting, exit and fail-safe timers are
+cleaned up.
 
 The unframed hero sculpture loads after the greeting and browser idle only above
 1024px and without reduced motion, when its reserved area first enters the

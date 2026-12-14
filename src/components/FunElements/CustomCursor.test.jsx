@@ -7,13 +7,13 @@ import { setCursorPreference } from '../../utils/cursorPreference';
 // so the hover state can be asserted without running animations.
 vi.mock('framer-motion', async (importOriginal) => {
   const React = await import('react');
+  const div = React.forwardRef(function MotionDiv({ animate, transition, ...props }, ref) {
+    return <div ref={ref} data-scale={animate?.scale} {...props} />;
+  });
   return {
     ...(await importOriginal()),
-    motion: {
-      div: React.forwardRef(function MotionDiv({ animate, transition, ...props }, ref) {
-        return <div ref={ref} data-scale={animate?.scale} {...props} />;
-      }),
-    },
+    motion: { div },
+    m: { div },
   };
 });
 

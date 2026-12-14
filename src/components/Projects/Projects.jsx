@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { css } from 'styled-components';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import {
   FaRocket, FaCode, FaGithub, FaSun, FaPuzzlePiece, FaTools, FaBrain, FaLock, FaEnvelope,
   FaWrench, FaEye, FaCube, FaRobot, FaBalanceScale, FaGlobeAmericas, FaDesktop, FaFileAlt,
@@ -46,7 +46,7 @@ const ProjectsGrid = styled.div`
 
 // ─── Featured card ────────────────────────────────────────────────────────────
 
-const ProjectCard = styled(motion.article)`
+const ProjectCard = styled(m.article)`
   position: relative;
   min-width: 0;
   overflow: hidden;

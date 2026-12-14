@@ -1,6 +1,6 @@
 // src/components/Work/Work.jsx
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { FaPlane, FaLaptopCode } from 'react-icons/fa';
 import { HiArrowUpRight } from 'react-icons/hi2';
 import SectionHeader from '../ui/SectionHeader';
@@ -35,7 +35,7 @@ const Timeline = styled.ol`
   }
 `;
 
-const ExperienceCard = styled(motion.li)`
+const ExperienceCard = styled(m.li)`
   position: relative;
   padding: clamp(1.25rem, 3vw, 2rem);
   background: var(--color-bg-card);

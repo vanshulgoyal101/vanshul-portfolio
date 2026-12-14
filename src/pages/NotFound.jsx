@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import styled from 'styled-components';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { HiArrowLeft } from 'react-icons/hi';
 
 import PageLayout from '../components/ui/PageLayout';
@@ -12,7 +12,7 @@ import { HOME_PATH, BLOG_PATH, READING_LIST_PATH } from '../constants/routes';
 import { NOT_FOUND_QUIPS } from '../constants/wit';
 import { pickRandom } from '../utils/pickRandom';
 
-const Center = styled(motion.div)`
+const Center = styled(m.div)`
   padding: clamp(1rem, 6vh, 4rem) 0 clamp(1rem, 4vh, 2rem);
   text-align: center;
 `;

@@ -32,6 +32,7 @@ const ambientSwitch = () => {
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   window.scrollTo.mockClear();
   // Keep jsdom from logging "not implemented" for the decorative canvases.
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -41,6 +42,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   localStorage.clear();
+  sessionStorage.clear();
   delete document.fonts;
   document.body.style.overflow = '';
   window.history.pushState({}, '', '/');
@@ -60,6 +62,18 @@ describe('App intro', () => {
     expect(page).not.toHaveAttribute('inert');
     expect(page).toHaveStyle({ opacity: '1' });
     expect(document.body.style.overflow).toBe('auto');
+  });
+
+  it('shows the intro only once per tab session', () => {
+    const first = renderAt('/no-such-page');
+    finishIntro();
+    first.unmount();
+
+    renderAt('/no-such-page');
+    expect(screen.queryByRole('button', { name: 'Finish intro' })).toBeNull();
+    const page = screen.getByRole('link', { name: 'Skip to content' }).parentElement;
+    expect(page).not.toHaveAttribute('inert');
+    expect(page).toHaveStyle({ opacity: '1' });
   });
 });
 
@@ -107,6 +121,7 @@ describe('App deep links', () => {
     await act(async () => fontsReady());
     expect(pending.size).toBe(0);
 
+    sessionStorage.clear();
     document.fonts = { ready: Promise.resolve() };
     const second = renderAt('/no-such-page#main-content');
     finishIntro();

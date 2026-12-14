@@ -114,8 +114,9 @@ export default defineConfig(({ command, mode }) => {
             if (id.includes('node_modules/react/')) {
               return 'react-core';
             }
-            // Framer Motion — used on critical path
-            if (id.includes('framer-motion')) {
+            // Keep Motion's shared helpers out of unrelated lazy chunks. The
+            // `m` components still tree-shake drag/layout features we do not use.
+            if (id.includes('framer-motion') || id.includes('motion-dom') || id.includes('motion-utils')) {
               return 'framer';
             }
             // styled-components

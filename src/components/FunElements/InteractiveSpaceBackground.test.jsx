@@ -4,6 +4,7 @@ import InteractiveSpaceBackground from './InteractiveSpaceBackground';
 
 const frames = new Map();
 let nextFrame;
+let frameTime;
 let hidden;
 let context;
 
@@ -11,6 +12,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   frames.clear();
   nextFrame = 0;
+  frameTime = 0;
   hidden = false;
   vi.spyOn(document, 'hidden', 'get').mockImplementation(() => hidden);
   context = new Proxy({}, {
@@ -42,7 +44,8 @@ const visibility = value => act(() => {
 const frame = () => act(() => {
   const pending = [...frames.values()];
   frames.clear();
-  pending.forEach(callback => callback(performance.now()));
+  frameTime += 34;
+  pending.forEach(callback => callback(frameTime));
 });
 
 // Randomly placed stars rarely fall within linking distance of each other on a
@@ -83,6 +86,24 @@ describe('InteractiveSpaceBackground', () => {
     frame();
     expect(context.clearRect).toHaveBeenCalledTimes(2);
     expect(frames.size).toBe(1);
+  });
+
+  it('caps canvas drawing at roughly 30 frames per second', () => {
+    render(<InteractiveSpaceBackground />);
+    const runAt = time => act(() => {
+      const callback = [...frames.values()][0];
+      frames.clear();
+      callback(time);
+    });
+
+    runAt(16);
+    expect(context.clearRect).not.toHaveBeenCalled();
+    runAt(34);
+    expect(context.clearRect).toHaveBeenCalledTimes(1);
+    runAt(49);
+    expect(context.clearRect).toHaveBeenCalledTimes(1);
+    runAt(68);
+    expect(context.clearRect).toHaveBeenCalledTimes(2);
   });
 
   it('cancels frames, intervals and visibility listeners on unmount', () => {

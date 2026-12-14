@@ -1,10 +1,10 @@
 // src/components/FunElements/CustomCursor.jsx
 import { useEffect, useState, useRef } from 'react';
 import styled from 'styled-components';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { m, useMotionValue, useSpring } from 'framer-motion';
 import { isCustomCursorEnabled, CURSOR_PREF_EVENT } from '../../utils/cursorPreference';
 
-const CursorDot = styled(motion.div)`
+const CursorDot = styled(m.div)`
   width: 8px;
   height: 8px;
   background-color: var(--color-accent-primary);
@@ -18,7 +18,7 @@ const CursorDot = styled(motion.div)`
   will-change: transform;
 `;
 
-const CursorRing = styled(motion.div)`
+const CursorRing = styled(m.div)`
   width: 36px;
   height: 36px;
   border: 1.5px solid var(--color-accent-primary);

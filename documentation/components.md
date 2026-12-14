@@ -13,11 +13,15 @@ credentials line beyond "Associate Analyst at United Airlines".
 
 ## App shell — `src/App.jsx`
 
-- Wraps the app in `MotionConfig reducedMotion="user"`, `BrowserRouter` and
+- Wraps the app in `MotionConfig reducedMotion="user"`, `LazyMotion`,
+  `BrowserRouter` and
   `ToastProvider`, renders `GlobalStyles`, the boot loader, a skip link, the
   custom cursor (once the boot loader has finished), one `BackgroundElements`
   wash for every route and the deferred decorative layer. The GoatCounter
   loader (`Analytics`, below) is mounted inside the router.
+- The multilingual boot loader runs only once per tab session
+  (`sessionStorage` key `vg.boot-seen`); subsequent reloads become interactive
+  immediately. Motion surfaces use the smaller `m.*` runtime.
 - Routes: `/` (portfolio), `/blog/` (archive), `/blog/:slug` (article),
   `/reading-list/`, `/projects/:id` (a featured project's story; unknown ids
   render the noindex 404), `/dashboard` (private), `/blogs` and `/blogs/:slug`
@@ -50,7 +54,10 @@ credentials line beyond "Associate Analyst at United Airlines".
 ## Homepage sections
 
 The sections render in this order, each wrapped in an `ErrorBoundary` and a
-`div` whose `id` is the in-page anchor. Every section except the hero opens
+`div` whose `id` is the in-page anchor. Offscreen sections use
+`content-visibility: auto` with intrinsic-size reservation, so the browser can
+defer their layout and paint without changing the document structure. Every
+section except the hero opens
 with `SectionHeader` ([styles.md](styles.md#shared-primitives-srccomponentsui)):
 a numbered mono eyebrow inside a centred h2, followed by a lede.
 

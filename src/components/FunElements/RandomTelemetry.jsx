@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import styled from 'styled-components';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import PropTypes from 'prop-types';
 
 const Overlay = styled.div`
@@ -11,7 +11,7 @@ const Overlay = styled.div`
   overflow: hidden;
 `;
 
-const Item = styled(motion.div)`
+const Item = styled(m.div)`
   position: absolute;
   user-select: none;
 `;

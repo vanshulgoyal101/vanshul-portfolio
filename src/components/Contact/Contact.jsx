@@ -1,5 +1,5 @@
 import styled, { keyframes } from 'styled-components';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { FaPaperPlane } from 'react-icons/fa';
 import { MdLocationOn, MdWork } from 'react-icons/md';
 import { BiWorld } from 'react-icons/bi';
@@ -38,7 +38,7 @@ const ContactGrid = styled.div`
   }
 `;
 
-const ContactInfo = styled(motion.div)`
+const ContactInfo = styled(m.div)`
   min-width: 0;
 `;
 
@@ -59,7 +59,7 @@ const Facts = styled.dl`
   border-top: 1px solid var(--color-hairline);
 `;
 
-const Fact = styled(motion.div)`
+const Fact = styled(m.div)`
   position: relative;
   display: grid;
   gap: 0.25rem;
@@ -136,7 +136,7 @@ const SocialLink = styled.a`
   }
 `;
 
-const ContactFormWrapper = styled(motion.div)`
+const ContactFormWrapper = styled(m.div)`
   padding: clamp(1.5rem, 4vw, 2.5rem);
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
@@ -264,14 +264,14 @@ const Contact = () => {
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
           >
-            <motion.div variants={itemVariants}>
+            <m.div variants={itemVariants}>
               <InfoTitle>Let&apos;s Connect</InfoTitle>
               <InfoText>
                 Whether it&apos;s technology, engineering, a book I should add to my shelf or
                 just a hello, I&apos;d love to hear from you. Use the form or find me on
                 social media.
               </InfoText>
-            </motion.div>
+            </m.div>
 
             <Facts>
               {contactInfo.map((info) => (
@@ -282,7 +282,7 @@ const Contact = () => {
               ))}
             </Facts>
 
-            <motion.div variants={itemVariants}>
+            <m.div variants={itemVariants}>
               <SocialLabel>Connect with me on social media</SocialLabel>
               <SocialLinks>
                 {SOCIAL_PROFILES.map(({ id, label, url }) => {
@@ -296,7 +296,7 @@ const Contact = () => {
                   );
                 })}
               </SocialLinks>
-            </motion.div>
+            </m.div>
           </ContactInfo>
 
           <ContactFormWrapper

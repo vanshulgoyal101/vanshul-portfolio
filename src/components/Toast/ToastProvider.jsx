@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useCallback } from 'react';
 import styled from 'styled-components';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { FaCheckCircle, FaExclamationCircle, FaInfoCircle, FaTimes } from 'react-icons/fa';
 
@@ -43,7 +43,7 @@ const ToastContainer = styled.div`
   }
 `;
 
-const ToastItem = styled(motion.div)`
+const ToastItem = styled(m.div)`
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;

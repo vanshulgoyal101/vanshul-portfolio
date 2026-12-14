@@ -2,11 +2,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import styled from 'styled-components';
-import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
+import { m, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { HiMenuAlt3, HiX } from 'react-icons/hi';
 
 // Styled Components
-const Nav = styled(motion.nav)`
+const Nav = styled(m.nav)`
   position: fixed;
   top: 1rem;
   left: 0;
@@ -51,7 +51,7 @@ const NavContainer = styled.div`
   }
 `;
 
-const LogoContainer = styled(motion.a)`
+const LogoContainer = styled(m.a)`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -89,7 +89,7 @@ const ProgressRingSvg = styled.svg`
   pointer-events: none;
 `;
 
-const NavLinks = styled(motion.ul)`
+const NavLinks = styled(m.ul)`
   display: flex;
   align-items: center;
   gap: clamp(1.25rem, 2.5vw, 2.25rem);
@@ -203,7 +203,7 @@ const NavLink = styled.a`
   }
 `;
 
-const MenuButton = styled(motion.button)`
+const MenuButton = styled(m.button)`
   display: none;
   background: none;
   border: none;
@@ -227,7 +227,7 @@ const MenuButton = styled(motion.button)`
   }
 `;
 
-const MobileOverlay = styled(motion.div)`
+const MobileOverlay = styled(m.div)`
   display: none;
   
   @media (max-width: 768px) {
@@ -449,7 +449,7 @@ const Navigation = () => {
                   strokeWidth="1.2"
                 />
                 {/* Animated progress circle */}
-                <motion.circle
+                <m.circle
                   cx="20"
                   cy="20"
                   r="19"
@@ -465,7 +465,7 @@ const Navigation = () => {
 
           <NavLinks id="primary-menu" ref={menuRef} $isOpen={isMobileMenuOpen} inert={isMobile && !isMobileMenuOpen}>
             {navItems.map((item, index) => (
-              <motion.li
+              <m.li
                 key={item.id}
                 variants={linkVariants}
                 initial={false}
@@ -480,7 +480,7 @@ const Navigation = () => {
                 >
                   {item.label}
                 </NavLink>
-              </motion.li>
+              </m.li>
             ))}
           </NavLinks>
 
@@ -495,7 +495,7 @@ const Navigation = () => {
           >
             <AnimatePresence mode="wait">
               {isMobileMenuOpen ? (
-                <motion.div
+                <m.div
                   key="close"
                   initial={{ rotate: -90, opacity: 0 }}
                   animate={{ rotate: 0, opacity: 1 }}
@@ -503,9 +503,9 @@ const Navigation = () => {
                   transition={{ duration: 0.2 }}
                 >
                   <HiX />
-                </motion.div>
+                </m.div>
               ) : (
-                <motion.div
+                <m.div
                   key="menu"
                   initial={{ rotate: 90, opacity: 0 }}
                   animate={{ rotate: 0, opacity: 1 }}
@@ -513,7 +513,7 @@ const Navigation = () => {
                   transition={{ duration: 0.2 }}
                 >
                   <HiMenuAlt3 />
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </MenuButton>

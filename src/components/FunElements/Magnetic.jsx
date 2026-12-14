@@ -1,6 +1,6 @@
 // src/components/FunElements/Magnetic.jsx
 import { useRef, useState, useEffect } from 'react';
-import { motion, useSpring } from 'framer-motion';
+import { m, useSpring } from 'framer-motion';
 import PropTypes from 'prop-types';
 import { magneticOffset } from '../../utils/magnetic';
 
@@ -53,14 +53,14 @@ const Magnetic = ({ children, range = 40 }) => {
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{ x, y, display: 'inline-block' }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 };
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
-import { motion, useAnimation } from 'framer-motion';
+import { m, useAnimation } from 'framer-motion';
 import { FaRocket } from 'react-icons/fa';
 
 const RocketWrapper = styled.div`
@@ -38,7 +38,7 @@ const RocketWrapper = styled.div`
   }
 `;
 
-const RocketContainer = styled(motion.button)`
+const RocketContainer = styled(m.button)`
   position: relative;
   display: block;
   padding: 0;
@@ -55,7 +55,7 @@ const RocketContainer = styled(motion.button)`
   will-change: transform;
 `;
 
-const Rocket = styled(motion.span)`
+const Rocket = styled(m.span)`
   position: relative;
   display: block;
   width: 1em;
@@ -81,7 +81,7 @@ const Exhaust = styled.span`
   transform: rotate(45deg);
 `;
 
-const Flame = styled(motion.span)`
+const Flame = styled(m.span)`
   position: absolute;
   top: 0;
   left: -10px;
@@ -95,7 +95,7 @@ const Flame = styled(motion.span)`
   will-change: transform, opacity;
 `;
 
-const Smoke = styled(motion.span)`
+const Smoke = styled(m.span)`
   position: absolute;
   top: -6px;
   left: -6px;
@@ -107,7 +107,7 @@ const Smoke = styled(motion.span)`
   will-change: transform, opacity;
 `;
 
-const Tooltip = styled(motion.span)`
+const Tooltip = styled(m.span)`
   position: absolute;
   bottom: 120%;
   right: 0;
