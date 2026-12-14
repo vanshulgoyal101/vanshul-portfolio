@@ -12,6 +12,8 @@ import { ANALYTICS_SUPABASE_URL } from '../../src/lib/runtimeConfig.js';
 export const REFERRER_POLICY = 'strict-origin-when-cross-origin';
 
 const GOATCOUNTER_SCRIPT_ORIGIN = 'https://gc.zgo.at';
+export const CLOUDFLARE_SCRIPT_ORIGIN = 'https://static.cloudflareinsights.com';
+export const CLOUDFLARE_REPORT_ORIGIN = 'https://cloudflareinsights.com';
 
 /** The body of every executable inline <script> (not src=, not JSON-LD). */
 export const inlineScripts = (html) =>
@@ -24,18 +26,21 @@ export const scriptHash = (body) => `'sha256-${createHash('sha256').update(body,
 /**
  * The Content-Security-Policy for app pages, built from the configured origins.
  * Styles allow 'unsafe-inline' because styled-components and Framer Motion
- * write runtime styles; scripts stay limited to this origin and hashed inline
- * scripts.
+ * write runtime styles; scripts stay limited to this origin, hashed inline
+ * scripts and the analytics script origins that are configured.
  *
  * @param {ReturnType<import('../../src/lib/runtimeConfig.js').parseRuntimeConfig>} config
  * @param {string[]} inlineScriptBodies
  */
 export const contentSecurityPolicy = (config, inlineScriptBodies = []) => {
   const goatCounter = config.goatCounterCode ? `https://${config.goatCounterCode}.goatcounter.com` : null;
-  const connect = new Set(["'self'", ANALYTICS_SUPABASE_URL, config.supabase?.url, new URL(config.contactEndpoint).origin, goatCounter]);
+  const cloudflare = Boolean(config.cloudflareBeaconToken);
+  const connect = new Set(["'self'", ANALYTICS_SUPABASE_URL, config.supabase?.url, new URL(config.contactEndpoint).origin, goatCounter,
+    cloudflare && CLOUDFLARE_REPORT_ORIGIN]);
   const directives = [
     ['default-src', "'self'"],
-    ['script-src', "'self'", ...new Set(inlineScriptBodies.map(scriptHash)), goatCounter && GOATCOUNTER_SCRIPT_ORIGIN],
+    ['script-src', "'self'", ...new Set(inlineScriptBodies.map(scriptHash)), goatCounter && GOATCOUNTER_SCRIPT_ORIGIN,
+      cloudflare && CLOUDFLARE_SCRIPT_ORIGIN],
     ['style-src', "'self'", "'unsafe-inline'"],
     ['img-src', "'self'", 'data:', 'blob:', goatCounter],
     ['font-src', "'self'"],

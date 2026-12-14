@@ -212,6 +212,12 @@ page's single `<main>`. Their titles use `PageHeader`.
   GoatCounter's `count.js` once and counts each new pathname. It stays off on
   `/dashboard` and when Do Not Track or Global Privacy Control is on. See
   [analytics.md](analytics.md#optional-goatcounter-integration).
+- **CloudflareAnalytics** (`components/CloudflareAnalytics.jsx`): renders
+  nothing. When `VITE_CF_BEACON_TOKEN` (32 hex characters) is set it injects
+  Cloudflare's `beacon.min.js` once, when the browser is idle, in SPA mode. It
+  stays off when the first page is `/dashboard` and under Do Not Track or Global
+  Privacy Control. See
+  [analytics.md](analytics.md#optional-cloudflare-web-analytics).
 
 ## Decorative elements — `components/FunElements/`
 

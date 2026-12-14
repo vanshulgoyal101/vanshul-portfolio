@@ -25,6 +25,19 @@ Nine isolated component tests cover configuration, preferences, private paths,
 late loading, unmount and route transitions. No live GoatCounter account was
 queried. API reference: https://www.goatcounter.com/help/js.
 
+## Optional Cloudflare Web Analytics
+
+`src/components/CloudflareAnalytics.jsx` injects Cloudflare's cookieless
+`beacon.min.js` once, at an idle moment after first paint, when
+`VITE_CF_BEACON_TOKEN` is configured (the deploy workflow sets it; the token is
+public by design). The beacon runs in SPA mode and records client-side route
+changes itself. It is never injected while the first page is `/dashboard` or
+when DNT/GPC is on; an in-app navigation to `/dashboard` after it loads may
+still be recorded. Cloudflare's dashboard auto-install must stay off, because
+it injects an unhashed snippet the CSP blocks. Only when the token is set does
+the build add `https://static.cloudflareinsights.com` to `script-src` and
+`https://cloudflareinsights.com` to `connect-src`.
+
 ```
  visitor's browser                      Supabase (Postgres)                owner
 ┌──────────────────┐   POST /rest    ┌──────────────────────┐   RPC    ┌──────────┐

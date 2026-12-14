@@ -9,7 +9,7 @@ const KEY_OK = 'sb_publishable_abc_123-XYZ';
 describe('parseRuntimeConfig', () => {
   it('turns every optional feature off without errors when nothing is set', () => {
     for (const env of [undefined, {}, { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '  ' }]) {
-      expect(parseRuntimeConfig(env)).toEqual({ supabase: null, contactEndpoint: DEFAULT_CONTACT_ENDPOINT, goatCounterCode: null, errors: [] });
+      expect(parseRuntimeConfig(env)).toEqual({ supabase: null, contactEndpoint: DEFAULT_CONTACT_ENDPOINT, goatCounterCode: null, cloudflareBeaconToken: null, errors: [] });
     }
   });
 
@@ -55,5 +55,15 @@ describe('parseRuntimeConfig', () => {
     const injected = parseRuntimeConfig({ VITE_GOATCOUNTER_CODE: 'evil.example.com/x' });
     expect(injected.goatCounterCode).toBeNull();
     expect(injected.errors).toEqual(['VITE_GOATCOUNTER_CODE must contain only letters, digits and hyphens']);
+  });
+
+  it('accepts only a 32-character hex Cloudflare beacon token', () => {
+    const token = '8a5ad043e80546b28456fffb21a69696';
+    expect(parseRuntimeConfig({ VITE_CF_BEACON_TOKEN: ` ${token} ` }).cloudflareBeaconToken).toBe(token);
+    for (const bad of ['abc', `${token}"}`, `${token}0`]) {
+      const config = parseRuntimeConfig({ VITE_CF_BEACON_TOKEN: bad });
+      expect(config.cloudflareBeaconToken).toBeNull();
+      expect(config.errors).toEqual(['VITE_CF_BEACON_TOKEN must be the 32-character hex Web Analytics token']);
+    }
   });
 });

@@ -57,6 +57,7 @@ const anonKeyError = (key) => {
  *   supabase: { url: string, anonKey: string } | null,
  *   contactEndpoint: string,
  *   goatCounterCode: string | null,
+ *   cloudflareBeaconToken: string | null,
  *   errors: string[],
  * }}
  */
@@ -91,5 +92,12 @@ export const parseRuntimeConfig = (env = {}) => {
     else errors.push('VITE_GOATCOUNTER_CODE must contain only letters, digits and hyphens');
   }
 
-  return { supabase, contactEndpoint, goatCounterCode, errors };
+  let cloudflareBeaconToken = null;
+  const token = read('VITE_CF_BEACON_TOKEN');
+  if (token) {
+    if (/^[a-f0-9]{32}$/i.test(token)) cloudflareBeaconToken = token;
+    else errors.push('VITE_CF_BEACON_TOKEN must be the 32-character hex Web Analytics token');
+  }
+
+  return { supabase, contactEndpoint, goatCounterCode, cloudflareBeaconToken, errors };
 };

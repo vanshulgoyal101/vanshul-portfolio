@@ -27,6 +27,7 @@ import CustomCursor from './components/FunElements/CustomCursor';
 import BootLoader from './components/FunElements/BootLoader';
 import KonamiCode from './components/FunElements/KonamiCode';
 import Analytics from './components/Analytics';
+import CloudflareAnalytics from './components/CloudflareAnalytics';
 import { useAwayTitle } from './hooks/useAwayTitle';
 
 // Heavy decorative elements — lazy loaded after first paint
@@ -181,6 +182,7 @@ function App() {
     <LazyMotion features={domAnimation} strict>
     <Router>
       <Analytics />
+      <CloudflareAnalytics />
       <ToastProvider>
         <GlobalStyles />
         <KonamiCode motionEnabled={ambientEnabled} />

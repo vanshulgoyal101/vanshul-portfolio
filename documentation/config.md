@@ -197,11 +197,13 @@ public bundle at build time, so they must never hold secrets.
 | --- | --- | --- |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | `src/lib/supabaseClient.js` (blog view counts) | No counts are requested or shown. |
 | `VITE_GOATCOUNTER_CODE` | `src/components/Analytics.jsx` | GoatCounter never loads. |
+| `VITE_CF_BEACON_TOKEN` | `src/components/CloudflareAnalytics.jsx` | Cloudflare Web Analytics never loads and its origins stay out of the CSP. |
 | `VITE_CONTACT_ENDPOINT` | `src/hooks/useContactForm.js` | Optional Formspree endpoint override; unset, the form posts to the site's own form. Listed in `.env.example`. |
 | `SUPABASE_DB_URL`, or `PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`; optional `PGSSLMODE`, `PGSSLROOTCERT` | `scripts/db.mjs` (Node only, never bundled) | The runner exits with an error. See [data.md](data.md#database-runner). |
 
 The deploy workflow passes `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and
-`VITE_GOATCOUNTER_CODE` to `npm run build` from repository secrets. The
+`VITE_GOATCOUNTER_CODE` to `npm run build` from repository secrets, and sets
+the public `VITE_CF_BEACON_TOKEN` inline. The
 analytics dashboard's Supabase URL and publishable key are hard-coded in
 `src/lib/analyticsClient.js`, not read from the environment.
 
@@ -251,8 +253,8 @@ and prerender tests exercise:
 - `sitemap-sites.json`: the sitemap URLs listed in `dist/sitemap-index.xml`
   (vanshul.com plus the tools, games, adbrain, blog, links, ctx, mcp and vbrain
   subdomains).
-- `.env.example`: placeholders for the `VITE_SUPABASE_*` and
-  `VITE_GOATCOUNTER_CODE` variables.
+- `.env.example`: placeholders for the `VITE_SUPABASE_*`,
+  `VITE_GOATCOUNTER_CODE` and `VITE_CF_BEACON_TOKEN` variables.
 - `.gitignore`: besides `node_modules`, `dist`, `coverage`, `playwright-report`
   and `test-results`, it ignores the generated `public/og/`,
   `public/sitemap.xml` and `public/feed.xml`.

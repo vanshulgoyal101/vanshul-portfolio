@@ -54,6 +54,8 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_GOATCOUNTER_CODE: ${{ secrets.VITE_GOATCOUNTER_CODE }}
+          # Public by design: Cloudflare's beacon embeds it in every page.
+          VITE_CF_BEACON_TOKEN: 8a5ad043e80546b28456fffb21a69696
 
       - name: Verify published routes
         run: npm run verify:build

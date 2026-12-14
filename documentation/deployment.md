@@ -79,7 +79,8 @@ No forced runtime override is needed.
 1. **build** (ubuntu-latest, Node `lts/*` with the npm download cache):
    checkout → `npm ci` → `npm audit --audit-level=moderate` → `npm run lint` →
    `npm run test:coverage` → `npm run build` (with the `VITE_SUPABASE_URL`,
-   `VITE_SUPABASE_ANON_KEY` and `VITE_GOATCOUNTER_CODE` repository secrets) →
+   `VITE_SUPABASE_ANON_KEY` and `VITE_GOATCOUNTER_CODE` repository secrets,
+   plus the public `VITE_CF_BEACON_TOKEN`) →
    `npm run verify:build` → on `main`, `node scripts/indexnow-plan.mjs` →
    `npx playwright install --with-deps chromium` → `npm run test:e2e` →
    configure Pages → upload `./dist` as the Pages artifact.
