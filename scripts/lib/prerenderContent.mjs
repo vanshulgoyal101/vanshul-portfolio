@@ -114,8 +114,9 @@ export const prerenderContent = ({ post, project, posts = [], page = 'home' } = 
   let content;
   if (post) {
     const markdown = renderMarkdown(post.body);
+    const updated = post.updated && postDate(post.updated) !== postDate(post.date);
     const dates = postDate(post.date) ? `<p>Published <time datetime="${postDate(post.date)}">${escapeText(post.date)}</time>`
-      + (post.updated ? ` · Updated <time datetime="${postDate(post.updated)}">${escapeText(post.updated)}</time>` : '') + '</p>' : '';
+      + (updated ? ` · Updated <time datetime="${postDate(post.updated)}">${escapeText(post.updated)}</time>` : '') + '</p>' : '';
     content = `<article><h1>${escapeText(post.title)}</h1><p>By ${escapeText(AUTHOR_NAME)}</p>${dates}${tableOfContents(post.body)}${markdown}</article><nav aria-label="More writings"><h2>More writings</h2>${postLinks(posts.filter(item => item.slug !== post.slug))}</nav>`;
   } else if (project) {
     content = projectContent(project);
@@ -127,5 +128,7 @@ export const prerenderContent = ({ post, project, posts = [], page = 'home' } = 
   } else {
     content = homeContent(posts);
   }
-  return `<div data-prerender><style>[data-prerender]{max-width:70ch;margin:2rem auto;padding:0 1.25rem;font-family:'Inter',sans-serif;line-height:1.7;color:#1e293b}[data-prerender] nav a{display:inline-block;margin-right:1rem;min-height:44px}[data-prerender] h1{font-family:'Space Grotesk',sans-serif;line-height:1.2}[data-prerender] img{max-width:100%;height:auto}[data-prerender] pre{overflow:auto}[data-prerender] a{color:#1d4ed8;overflow-wrap:anywhere}</style>${navigation}<main>${content}</main></div>`;
+  // #root has no padding, so a top margin here would collapse through it and
+  // push the whole app down 2rem until React replaced this fallback.
+  return `<div data-prerender><style>[data-prerender]{max-width:70ch;margin:0 auto;padding:2rem 1.25rem;font-family:'Inter','Inter Fallback','Inter Fallback Roboto',sans-serif;line-height:1.7;color:#1e293b}[data-prerender] :is(p,ul,ol,dl,pre,blockquote,h1,h2,h3){margin-bottom:1rem}[data-prerender] :is(ul,ol){padding-left:1.75rem}[data-prerender] nav a{display:inline-block;margin-right:1rem;min-height:44px}[data-prerender] h1{font-family:'Space Grotesk','Space Grotesk Fallback','Space Grotesk Fallback Roboto',sans-serif;line-height:1.2}[data-prerender] img{max-width:100%;height:auto}[data-prerender] pre{overflow:auto}[data-prerender] a{color:#1d4ed8;overflow-wrap:anywhere}</style>${navigation}<main>${content}</main></div>`;
 };

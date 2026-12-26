@@ -18,7 +18,12 @@ Fonts are self-hosted variable fonts from Fontsource 5.3.0 in
 (labels, 100–800). [`src/index.css`](../src/index.css) declares a latin and a
 latin-ext `@font-face` per family with `unicode-range`, so the latin-ext file
 downloads only when a page uses one of its characters, and `font-display: swap`
-avoids invisible text. [`index.html`](../index.html) preloads the latin Inter
+avoids invisible text. While a web font loads, text uses a metric-matched
+stand-in (`Inter Fallback`, `Space Grotesk Fallback`, and Roboto variants for
+Android): a local Arial or Roboto scaled with `size-adjust` and the ascent and
+descent overrides to the web font's metrics, so lines break in the same places
+and the page does not reflow when the real font swaps in. Recompute those
+values if a font file changes. [`index.html`](../index.html) preloads the latin Inter
 and Space Grotesk files, so the above-the-fold faces download alongside the
 document instead of after the stylesheet. Nothing is requested from a third
 party. To update a font, copy the `*-latin-wght-normal.woff2` and

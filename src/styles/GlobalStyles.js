@@ -58,8 +58,8 @@ const GlobalStyles = createGlobalStyle`
     --container-padding: clamp(1rem, 5vw, 3rem);
 
     /* Typography */
-    --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Space Grotesk', 'Inter', sans-serif;
+    --font-primary: 'Inter', 'Inter Fallback', 'Inter Fallback Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Space Grotesk', 'Space Grotesk Fallback', 'Space Grotesk Fallback Roboto', 'Inter', sans-serif;
     --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
 
     --text-xs: clamp(0.75rem, 1.5vw, 0.875rem);

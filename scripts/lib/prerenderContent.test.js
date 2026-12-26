@@ -32,6 +32,18 @@ describe('crawler-readable content', () => {
     expect(document.querySelector('article').textContent).toContain('Updated');
   });
 
+  it('hides an "Updated" date that matches the publication day, as the app does', () => {
+    const document = parse({ post: { ...posts[0], date: '1 Oct, 2026', updated: '2026-10-01' } });
+    expect(document.querySelectorAll('article time')).toHaveLength(1);
+    expect(document.querySelector('article').textContent).not.toContain('Updated');
+  });
+
+  it('keeps list markers inside the gutter and adds no top margin that would collapse through #root', () => {
+    const css = parse({ post: posts[0], posts }).querySelector('style').textContent;
+    expect(css).toMatch(/\[data-prerender\]\{[^}]*margin:0 auto/);
+    expect(css).toMatch(/\[data-prerender\] :is\(ul,ol\)\{padding-left:/);
+  });
+
   it('adds a table of contents with working fragment links to long articles only', () => {
     const body = '## One\n\nText.\n\n## Two\n\nText.\n\n## Three\n\nText.';
     const long = parse({ post: { ...posts[0], body }, posts });

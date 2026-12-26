@@ -24,6 +24,12 @@ const blogsDir = join(root, 'src', 'blogs');
 const distDir = join(root, 'dist');
 
 const template = readFileSync(join(distDir, 'index.html'), 'utf8');
+// This script overwrites dist/index.html, so a second run without a fresh
+// `vite build` would copy the home page into every shell. Refuse instead.
+const ROOT_PLACEHOLDER = '<div id="root"></div>';
+if (!template.includes(ROOT_PLACEHOLDER) || template.includes('data-route-seo')) {
+  throw new Error('dist/index.html is already prerendered; run `vite build` before prerendering again.');
+}
 const identity = { site: SITE, authorName: AUTHOR_NAME, authorSameAs: AUTHOR_SAME_AS };
 
 const buildShell = (post) => {
@@ -95,7 +101,7 @@ const buildPageShell = ({ path, title, description: desc, jsonLd }) => {
 };
 
 const posts = readPosts(blogsDir).sort(byDateDesc);
-const withContent = (html, options) => html.replace('<div id="root"></div>', () => `<div id="root">${prerenderContent({ ...options, posts })}</div>`);
+const withContent = (html, options) => html.replace(ROOT_PLACEHOLDER, () => `<div id="root">${prerenderContent({ ...options, posts })}</div>`);
 
 // Only the homepage carries the WebSite/Person/ProfilePage graph; the other
 // shells are built from the untouched template.
