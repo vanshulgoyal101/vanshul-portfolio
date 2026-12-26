@@ -52,6 +52,10 @@ Manual spot checks for releases: tab through every route, test with VoiceOver
   headings, section fallbacks and `#main-content` carry `data-section-focus`
   or are matched by the skip-link rule, so they never draw a page-sized
   outline. Reduced-motion visitors scroll instantly.
+- **Page changes**: following a link to another page without a hash starts
+  the new page at the top and moves focus to `#main-content`, so the next Tab
+  lands on the new page instead of deep in the old one. Back and Forward keep
+  the browser's scroll restoration.
 - **Mobile menu** (768px and below):
   - the closed drawer is `inert`
   - opening it focuses the first link, wraps Tab and Shift+Tab within the
@@ -83,8 +87,10 @@ Manual spot checks for releases: tab through every route, test with VoiceOver
   on submit.
 - Error text is `--color-danger` (`#b91c1c`, at least 4.5:1 on white and the
   input background);
-  `#ef4444` failed AA. The submit button disables and reads "Launching..."
-  during a request, and double submits are ignored.
+  `#ef4444` failed AA. The submit button reads "Launching..." and is
+  `aria-disabled` (not `disabled`) during a request, so a keyboard user's
+  focus stays on it instead of dropping to the top of the page; double
+  submits are ignored.
 - `aria-busy` exposes the pending request. A persistent result note describes
   the form through `aria-describedby`; the existing toast is the sole live
   announcement, avoiding duplicate announcements. A 15-second timeout unlocks
@@ -155,7 +161,8 @@ Tokens are in `src/styles/GlobalStyles.js` (see [styles.md](styles.md#colour)).
   affected by either switch.
 - `Magnetic` and the custom cursor turn off for reduced motion and for coarse
   pointers. The Display settings switches (`role="switch"`) are disabled while
-  reduced motion is on.
+  reduced motion is on. Switching reduced motion on mid-visit stops the
+  ambient layer at once (`usePrefersReducedMotion`).
 - The floating rocket is a real button labelled "Launch rocket: N taps
   remaining". Its launch moves focus to About, using the same helper as
   in-page navigation.

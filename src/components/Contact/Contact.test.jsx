@@ -74,11 +74,21 @@ describe('Contact', () => {
     fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Ada' } });
     fireEvent.change(screen.getByLabelText('Email Address'), { target: { value: 'ada@example.com' } });
     fireEvent.change(screen.getByLabelText('Message'), { target: { value: 'Hello there.' } });
-    fireEvent.click(screen.getByRole('button', { name: /Send Message/i }));
+    const send = screen.getByRole('button', { name: /Send Message/i });
+    send.focus();
+    fireEvent.click(send);
     const message = screen.getByLabelText('Message');
     expect(message.closest('form')).toHaveAttribute('aria-busy', 'true');
     expect(message).toBeDisabled();
+    // The pending button stays focusable, so keyboard focus is not dropped.
+    const pending = screen.getByRole('button', { name: /Launching/i });
+    expect(pending).toHaveAttribute('aria-disabled', 'true');
+    expect(pending).toBeEnabled();
+    expect(pending).toHaveFocus();
+    fireEvent.submit(message.closest('form'));
+    expect(global.fetch).toHaveBeenCalledTimes(1);
     await act(async () => finish({ ok: false }));
+    expect(send).not.toHaveAttribute('aria-disabled');
     expect(message.closest('form')).toHaveAttribute('aria-busy', 'false');
     expect(message).toBeEnabled();
     expect(message).toHaveValue('Hello there.');

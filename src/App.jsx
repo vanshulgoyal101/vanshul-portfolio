@@ -1,11 +1,12 @@
 // src/App.jsx
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom';
 import styled from 'styled-components';
-import { domAnimation, LazyMotion, MotionConfig, useReducedMotion } from 'framer-motion';
+import { domAnimation, LazyMotion, MotionConfig } from 'framer-motion';
 
 import GlobalStyles from './styles/GlobalStyles';
 import { useIdle } from './hooks/useIdle';
+import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { getHashTarget, scrollToSection as scrollToSectionUtil } from './utils/scrollToSection';
 import { BLOG_PATH, postPath } from './constants/routes';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -48,14 +49,14 @@ const AppWrapper = styled.div`
   opacity: ${({ $isBooting }) => ($isBooting ? 0 : 1)};
 `;
 
-// Holds the page's height while a lazy route loads, so the footer does not
-// jump up and back down.
+// Fills the viewport while a lazy route loads, so the footer stays below the
+// fold instead of showing and then being pushed off-screen (a layout shift).
 // No navigation here: the page brings its own, and a menu opened in a
 // placeholder would vanish when the page replaced it.
 const PageLoading = styled.div`
   display: grid;
   place-items: center;
-  min-height: 70vh;
+  min-height: 100vh;
   padding: 8rem var(--container-padding);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
@@ -89,14 +90,24 @@ const SkipLink = styled.a`
 // ---------------------------------------------------------------------------
 
 // ScrollToHash: scrolls to a section when returning from a subroute, or when
-// the URL contains a hash on a direct hit.
+// the URL contains a hash on a direct hit. A link to another page without a
+// hash starts that page at the top, with focus at the start of its content.
 const ScrollToHash = ({ isBooting }) => {
   const location = useLocation();
+  const navigationType = useNavigationType();
   const firstScroll = useRef(true);
+  const previousPath = useRef(location.pathname);
 
   useEffect(() => {
     if (isBooting) return;
+    const pathChanged = previousPath.current !== location.pathname;
+    previousPath.current = location.pathname;
     if (!location.hash) {
+      // Back and Forward keep the browser's own scroll restoration.
+      if (pathChanged && navigationType !== 'POP') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+      }
       firstScroll.current = false;
       return;
     }
@@ -116,7 +127,7 @@ const ScrollToHash = ({ isBooting }) => {
       cancelled = true;
       cancelAnimationFrame(frame);
     };
-  }, [location, isBooting]);
+  }, [location, isBooting, navigationType]);
 
   return null;
 };
@@ -136,10 +147,10 @@ const IdleBackground = () => {
 };
 
 // A page that fails to load or render is replaced by a full error page, which
-// clears again as soon as the visitor navigates elsewhere.
+// clears again on any navigation, including "Back home" from a failed home page.
 const RouteBoundary = ({ children }) => {
-  const { pathname } = useLocation();
-  return <ErrorBoundary resetKey={pathname} fallback={<RouteError />}>{children}</ErrorBoundary>;
+  const { key } = useLocation();
+  return <ErrorBoundary resetKey={key} fallback={<RouteError />}>{children}</ErrorBoundary>;
 };
 
 // Redirect legacy/plural blog URLs (/blogs, /blogs/:slug) to the canonical /blog/.
@@ -170,7 +181,7 @@ function App() {
     try { return localStorage.getItem('vg.ambient') !== 'off'; }
     catch { return true; }
   });
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = usePrefersReducedMotion();
   const changeAmbient = enabled => {
     setAmbientEnabled(enabled);
     try { localStorage.setItem('vg.ambient', enabled ? 'on' : 'off'); }

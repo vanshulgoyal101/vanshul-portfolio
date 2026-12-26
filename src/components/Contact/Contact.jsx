@@ -239,6 +239,15 @@ const SubmitButton = styled(Button)`
   min-height: 52px;
   margin-top: 0.25rem;
   border-radius: var(--radius-md);
+
+  &[aria-disabled='true'],
+  &[aria-disabled='true']:hover {
+    cursor: progress;
+    opacity: 0.6;
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    transform: none;
+  }
 `;
 
 const spin = keyframes`
@@ -377,7 +386,9 @@ const Contact = () => {
                 {errors.message && <ValidationError id="message-error">{errors.message}</ValidationError>}
               </FormGroup>
 
-              <SubmitButton type="submit" disabled={isSubmitting}>
+              {/* aria-disabled, not disabled: a disabled button drops keyboard
+                  focus to the top of the page. Repeat submits are ignored. */}
+              <SubmitButton type="submit" aria-disabled={isSubmitting || undefined}>
                 {isSubmitting ? (
                   <>
                     <Spinner aria-hidden="true" />

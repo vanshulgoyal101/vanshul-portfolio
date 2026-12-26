@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from 'vites
 // making the first full homepage render quadratic. CSSOM injection keeps the
 // same rules and computed styles while parsing each rule only once.
 vi.hoisted(() => vi.stubEnv('SC_DISABLE_SPEEDY', 'false'));
-import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, act, fireEvent, within } from '@testing-library/react';
 import App from './App';
 import { RETRY_KEY } from './utils/routeRetry';
 // Keep cold source transforms outside routing assertion timeouts. The browser
@@ -123,6 +123,16 @@ describe('App routing', () => {
     expect(await screen.findByRole('heading', { name: /wandered off/i }, LAZY)).toBeInTheDocument();
     await waitFor(() => expect(robots()).toMatch(/noindex/));
   });
+
+  it('starts a linked page at the top with focus at the start of its content', async () => {
+    await renderAt('/');
+    await findPageHeading('Vanshul Goyal');
+    window.scrollTo.mockClear();
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Footer links' })).getByRole('link', { name: 'Blog' }));
+    expect(await findPageHeading('Writings')).toBeInTheDocument();
+    await waitFor(() => expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' }));
+    expect(document.activeElement).toBe(document.getElementById('main-content'));
+  });
 });
 
 const schemaTypes = () =>
@@ -174,6 +184,17 @@ describe('App page failures', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Back home' }, LAZY));
     expect(await findPageHeading('Vanshul Goyal')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: "This page didn't load" })).toBeNull();
+  });
+
+  it('recovers when the same page is opened again', async () => {
+    await renderAt('/dashboard');
+    expect(await findPageHeading("This page didn't load")).toBeInTheDocument();
+    dashboard.fail = false;
+    act(() => {
+      window.history.pushState({ usr: null, key: 'again', idx: 1 }, '', '/dashboard');
+      window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+    });
+    expect(await findPageHeading('Owner dashboard')).toBeInTheDocument();
   });
 });
 

@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import * as framerMotion from 'framer-motion';
 import App from './App';
 
 // A controllable stand-in for the boot greeting: the shell must keep the page
@@ -22,6 +21,29 @@ const renderAt = (path) => {
 };
 
 const finishIntro = () => fireEvent.click(screen.getByRole('button', { name: 'Finish intro' }));
+
+// A live reduced-motion setting; the returned function changes it mid-visit.
+const controlReducedMotion = (initial) => {
+  const listeners = new Set();
+  let reduced = initial;
+  window.matchMedia = vi.fn().mockImplementation((query) => {
+    const tracksMotion = query.includes('prefers-reduced-motion: reduce');
+    return {
+      get matches() { return tracksMotion && reduced; },
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn((_type, listener) => { if (tracksMotion) listeners.add(listener); }),
+      removeEventListener: vi.fn((_type, listener) => listeners.delete(listener)),
+      dispatchEvent: vi.fn(),
+    };
+  });
+  return (matches) => {
+    reduced = matches;
+    listeners.forEach(listener => listener({ matches }));
+  };
+};
 const findRocket = () => screen.findByRole('button', { name: /launch rocket/i }, LAZY);
 const queryRocket = () => screen.queryByRole('button', { name: /launch rocket/i });
 
@@ -177,10 +199,23 @@ describe('App ambient motion', () => {
   });
 
   it('never starts the ambient layer for reduced-motion visitors', async () => {
-    vi.spyOn(framerMotion, 'useReducedMotion').mockReturnValue(true);
+    controlReducedMotion(true);
     renderAt('/no-such-page');
     finishIntro();
     await act(async () => {});
+    expect(queryRocket()).toBeNull();
+    const toggle = ambientSwitch();
+    expect(toggle).toBeDisabled();
+    expect(toggle).not.toBeChecked();
+  });
+
+  it('stops the ambient layer when reduced motion is switched on mid-visit', async () => {
+    const setReducedMotion = controlReducedMotion(false);
+    renderAt('/no-such-page');
+    finishIntro();
+    expect(await findRocket()).toBeInTheDocument();
+
+    act(() => setReducedMotion(true));
     expect(queryRocket()).toBeNull();
     const toggle = ambientSwitch();
     expect(toggle).toBeDisabled();

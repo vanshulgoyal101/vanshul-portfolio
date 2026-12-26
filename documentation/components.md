@@ -29,19 +29,27 @@ credentials line beyond "Associate Analyst at United Airlines".
   the homepage and the dashboard are lazy-loaded. React Router matches each path with or without the
   trailing slash.
 - While a lazy page loads, `PageLoading` (a `role="status"` "Loading page..."
-  block, 70vh tall so the footer does not jump) fills the page. Every lazy
+  block a full viewport tall, so the footer stays below the fold instead of
+  showing and then being pushed away, a layout shift) fills the page. Every lazy
   route, the dashboard included, shares it. It deliberately has no navigation:
   each page renders its own, so a menu opened in the placeholder would close
   when the page replaced it. React Router runs client-side navigations in a
   transition, so the current page stays on screen until the next one is ready
   and the fallback mostly shows on cold visits.
 - All routes sit inside `RouteBoundary`: an `ErrorBoundary` whose fallback is
-  `RouteError` and whose `resetKey` is the pathname, so navigating anywhere
-  else clears a failed page. Each homepage section has its own boundary.
-- `HomeMetadata` in `pages/Home.jsx` sets the homepage title, description, canonical and the
+  `RouteError` and whose `resetKey` is the location key, so any navigation,
+  including "Back home" from a failed home page, clears a failed page. Each
+  homepage section has its own boundary.
+- `pages/Home.jsx` sets the homepage title, description, canonical and the
   homepage-only JSON-LD graph through `useSeo`.
 - `ScrollToHash` scrolls to `#section` targets after the boot loader and fonts
-  are ready and the lazy route has committed.
+  are ready and the lazy route has committed. A link to another page without a
+  hash starts that page at the top and moves focus to `#main-content`, so the
+  next Tab starts at the new page; Back and Forward keep the browser's own
+  scroll restoration.
+- `App` reads reduced motion through `usePrefersReducedMotion`, which follows
+  changes made while the site is open (Framer's `useReducedMotion` reads the
+  setting once), so switching it on stops the ambient layer at once.
 - `IdleBackground` lazy-loads the rocket, smoke, telemetry and starfield after
   the browser is idle (`useIdle(1200)`), only once the boot loader has
   finished, ambient motion is enabled and the visitor has not asked for
