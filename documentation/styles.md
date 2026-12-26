@@ -119,7 +119,8 @@ on the ink shelf banner is at least 6.7:1.
   bottom. Projects pads 2rem on top (1rem at 768px and below) and the same
   clamp below.
 - `--z-fixed` (300) is the only shared layer. Components set other z-indexes
-  locally.
+  locally. Ambient layers stay under the page: the background wash and
+  starfield at 0, telemetry glyphs at 1, and `main` and the footer at 2.
 
 ### Type
 
@@ -161,7 +162,9 @@ Icons with `data-arrow="forward" | "back" | "up"` inside `Button`,
 - **Cards** (projects, homepage posts, work timeline, contact form): white, a
   1px `--color-border` border and `--radius-lg`. Project and post cards lift
   4px on hover; work cards only change border and shadow; the contact card
-  does not react. Hover lifts use Framer Motion `whileHover={{ y: -4 }}`,
+  does not react. Project and work card hover styles sit inside
+  `@media (hover: hover)`, so a tap on a phone does not leave a card
+  highlighted. Hover lifts use Framer Motion `whileHover={{ y: -4 }}`,
   never CSS `:hover` transforms, because Framer's inline transform would
   override them.
 - **Editorial lists** (`Blog/PostList` in the archive and "More writings"; the

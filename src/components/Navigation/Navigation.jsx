@@ -36,6 +36,24 @@ const Nav = styled(m.nav)`
 
   @media (max-width: 768px) {
     top: calc(0.5rem + env(safe-area-inset-top, 0px));
+    left: 0.5rem;
+    right: 0.5rem;
+
+    /* Scrolled content fades into the page above the pill instead of showing
+       through the gap and under the phone's status bar. */
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: -2;
+      top: calc(-0.5rem - env(safe-area-inset-top, 0px));
+      left: -0.5rem;
+      right: -0.5rem;
+      bottom: -0.75rem;
+      background: linear-gradient(to bottom, var(--color-bg-primary) calc(100% - 2.75rem), transparent);
+      pointer-events: none;
+      opacity: ${({ $scrolled }) => ($scrolled ? 1 : 0)};
+      transition: opacity var(--duration-base) ease;
+    }
   }
 `;
 
@@ -47,7 +65,8 @@ const NavContainer = styled.div`
   justify-content: space-between;
   align-items: center;
   @media (max-width: 768px) {
-    padding: 0.6rem var(--container-padding);
+    /* The pill is inset 0.5rem, so the logo still lines up with the page gutter. */
+    padding: 0.6rem calc(var(--container-padding) - 0.5rem);
   }
 `;
 

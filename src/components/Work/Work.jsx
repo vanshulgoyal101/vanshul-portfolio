@@ -44,9 +44,12 @@ const ExperienceCard = styled(m.li)`
   box-shadow: var(--shadow-sm);
   transition: border-color var(--duration-base) ease, box-shadow var(--duration-base) ease;
 
-  &:hover {
-    border-color: var(--color-accent-line);
-    box-shadow: var(--shadow-md);
+  /* Touch screens would keep the highlight after a tap. */
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--color-accent-line);
+      box-shadow: var(--shadow-md);
+    }
   }
 `;
 

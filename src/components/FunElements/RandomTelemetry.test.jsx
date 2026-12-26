@@ -45,10 +45,11 @@ afterEach(() => {
 });
 
 describe('RandomTelemetry', () => {
-  it('keeps the decorative layer out of the accessibility tree and out of the pointer’s way', () => {
+  it('keeps the decorative layer out of the accessibility tree, out of the pointer’s way and under page content', () => {
     const { overlay } = renderTelemetry();
     expect(overlay).toHaveAttribute('aria-hidden', 'true');
-    expect(overlay).toHaveStyle({ position: 'fixed', pointerEvents: 'none' });
+    // Page content (main, the footer) sits at z-index 2.
+    expect(overlay).toHaveStyle({ position: 'fixed', pointerEvents: 'none', zIndex: '1' });
   });
 
   it('eases in five elements, then adds one every 700 ms up to seven at a time', () => {

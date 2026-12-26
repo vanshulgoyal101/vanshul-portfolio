@@ -557,3 +557,33 @@ test('mobile menu has no hidden tab stops and supports Escape and focus wrapping
   await expect(page.locator('#primary-menu')).not.toHaveAttribute('inert');
   await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
 });
+test('mobile header floats inside the gutter, fades content above it and taps leave cards unhighlighted', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Phone header and touch contract');
+  await visit(page, '/');
+  const header = page.locator('[data-site-header]');
+  const fade = () => header.evaluate(nav => getComputedStyle(nav, '::after').opacity);
+  expect(await fade()).toBe('0');
+
+  const card = page.locator('#work li').first();
+  await card.scrollIntoViewIfNeeded();
+  await expect.poll(fade).toBe('1');
+  const layout = await header.evaluate(nav => {
+    const bounds = nav.getBoundingClientRect();
+    return {
+      left: bounds.left,
+      right: innerWidth - bounds.right,
+      logoLeft: nav.querySelector('a').getBoundingClientRect().left,
+      cardLeft: document.querySelector('#work li').getBoundingClientRect().left,
+      fadeTop: bounds.top + parseFloat(getComputedStyle(nav, '::after').top),
+    };
+  });
+  expect(layout.left).toBe(8);
+  expect(layout.right).toBe(8);
+  expect(Math.abs(layout.logoLeft - layout.cardLeft)).toBeLessThan(2);
+  expect(layout.fadeTop).toBe(0);
+
+  const restingBorder = await card.evaluate(element => getComputedStyle(element).borderColor);
+  await card.tap({ position: { x: 24, y: 24 } });
+  await page.waitForTimeout(300);
+  expect(await card.evaluate(element => getComputedStyle(element).borderColor)).toBe(restingBorder);
+});

@@ -7,7 +7,9 @@ const Overlay = styled.div`
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  /* Above the starfield (0) but under page content (2), so glyphs drift
+     through the margins and never paint over text, cards or chips. */
+  z-index: 1;
   overflow: hidden;
 `;
 

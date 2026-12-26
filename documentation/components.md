@@ -181,6 +181,10 @@ page's single `<main>`. Their titles use `PageHeader`.
   - at 768px and below, a numbered drawer that locks body scroll, focuses its
     first link, traps focus, closes on Escape or a click on the overlay and is
     `inert` while closed; widening past 768px closes it
+  - at 768px and below the pill is inset 0.5rem from the screen edges (the
+    logo stays on the page gutter) and, once frosted, a paper-coloured fade
+    (`::after`) covers the gap above it and the status bar, so scrolled
+    content never shows above the header
   - it keeps `--header-offset` in sync with its height for anchor scrolling
 - **SiteFooter** (`components/SiteFooter.jsx`):
   - name, "© YEAR · vanshul.com", a quip from `FOOTER_QUIPS` (one per page
@@ -263,7 +267,9 @@ digits, a haiku and a code fragment) stay out of the accessibility tree.
 - **RandomTelemetry**: up to seven subtle code/maths glyphs at a time, spawned
   every 700ms across eight screen zones (a 3×3 grid without the centre). Each
   glyph lives 3.2–4.8s from its own spawn, whatever else appears meanwhile, and
-  never repeats one of the seven most recent shapes.
+  never repeats one of the seven most recent shapes. The overlay sits at
+  z-index 1, above the starfield and under page content, so glyphs never paint
+  over text, cards or chips.
 - **KonamiCode**: renders nothing. Typing ↑ ↑ ↓ ↓ ← → ← → B A (outside form
   fields) shows a "Cheat code accepted" info toast and spins the page's
   `<main>` once around the middle of the viewport. Unlike the layers above it
