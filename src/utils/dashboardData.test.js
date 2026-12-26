@@ -7,7 +7,15 @@ import {
   shortenUrl,
   percentDelta,
   statsToCsv,
+  istDateKey,
 } from './dashboardData';
+
+describe('istDateKey', () => {
+  it('names the India-time day, which starts 5½ hours before the UTC one', () => {
+    expect(istDateKey(new Date('2026-03-01T18:29:59Z'))).toBe('2026-03-01');
+    expect(istDateKey(new Date('2026-03-01T18:30:00Z'))).toBe('2026-03-02');
+  });
+});
 
 describe('formatNumber', () => {
   it('returns small numbers verbatim', () => {

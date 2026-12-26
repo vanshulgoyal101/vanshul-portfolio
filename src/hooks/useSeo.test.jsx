@@ -135,6 +135,26 @@ describe('useSeo', () => {
     meta.remove();
   });
 
+  it('describes the social image with its own alt text when given one', () => {
+    const { unmount } = renderHook(() => useSeo({ title: 'Post — Site', imageAlt: 'Post' }));
+    expect(metaContent('property', 'og:image:alt')).toBe('Post');
+    unmount();
+  });
+
+  it('drops the canonical on a noindex page and restores the shell’s canonical afterwards', () => {
+    const canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    canonical.setAttribute('href', `${SITE_URL}/`);
+    document.head.appendChild(canonical);
+
+    const { unmount } = renderHook(() => useSeo({ title: 'Missing', path: '/nope', robots: 'noindex, follow' }));
+    expect(document.head.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(metaContent('property', 'og:url')).toBe(`${SITE_URL}/nope`);
+    unmount();
+    expect(linkHref('canonical')).toBe(`${SITE_URL}/`);
+    canonical.remove();
+  });
+
   it('points the page’s existing canonical link at the route and restores it afterwards', () => {
     const canonical = document.createElement('link');
     canonical.setAttribute('rel', 'canonical');

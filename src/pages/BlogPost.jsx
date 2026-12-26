@@ -404,6 +404,8 @@ const BlogPost = () => {
     description: blog?.summary || 'The requested blog post could not be found.',
     path: postPath(blog ? blog.slug : slug ?? ''),
     image: blog ? `${SITE_URL}/og/${blog.slug}.png` : undefined,
+    // The card shows the bare title; the prerendered page uses the same alt.
+    imageAlt: blog?.title,
     type: blog ? 'article' : 'website',
     robots: blog ? undefined : 'noindex, follow',
     jsonLd,

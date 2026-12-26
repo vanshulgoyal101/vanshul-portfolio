@@ -359,8 +359,8 @@ Search Console (see [seo.md](seo.md#owner-operations-and-limitations)).
 
 Every public route is first served from a prerendered file with its own
 metadata (next section). After React starts, the
-[`useSeo`](../src/hooks/useSeo.js) hook (used by `HomeMetadata` in `pages/Home.jsx`
-and by every page) updates the document head for the current route and
+[`useSeo`](../src/hooks/useSeo.js) hook (used by `pages/Home.jsx`
+and every other page) updates the document head for the current route and
 restores the previous values when the route unmounts. For a post it sets:
 
 - a unique `<title>` and `<meta name="description">`,
@@ -435,7 +435,7 @@ Search Console verification tag, Open Graph tags and Twitter Card tags with
 
 `index.html` carries no JSON-LD. The homepage's `WebSite`, `Person` and
 `ProfilePage` graph is added to `dist/index.html` by the prerender step and by
-`HomeMetadata` at runtime; blog posts emit a `BreadcrumbList` alongside their
+`pages/Home.jsx` at runtime; blog posts emit a `BreadcrumbList` alongside their
 `BlogPosting` data.
 
 ### Icons & manifest

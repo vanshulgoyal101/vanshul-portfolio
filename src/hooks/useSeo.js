@@ -28,6 +28,13 @@ const detachMeta = (attr, key) => {
   return () => { if (el) document.head.appendChild(el); };
 };
 
+// Remove a static <link> (e.g. the shell's canonical), restoring it on cleanup.
+const detachLink = (rel) => {
+  const el = document.head.querySelector(`link[rel="${rel}"]`);
+  el?.remove();
+  return () => { if (el) document.head.appendChild(el); };
+};
+
 const upsertLink = (rel, href) => {
   let el = document.head.querySelector(`link[rel="${rel}"]`);
   const created = !el;
@@ -62,6 +69,7 @@ export const socialImageType = (url) => {
  * @param {string} [opts.description]
  * @param {string} [opts.path]  - Path portion of the canonical URL (e.g. '/blog/x')
  * @param {string} [opts.image] - Absolute Open Graph image URL
+ * @param {string} [opts.imageAlt] - og:image:alt text; defaults to the title
  * @param {string} [opts.type]  - Open Graph type ('website' | 'article')
  * @param {string} [opts.jsonLd] - Pre-serialized JSON-LD string
  * @param {string} [opts.robots] - Robots directive (e.g. 'noindex, nofollow')
@@ -77,6 +85,7 @@ export const useSeo = ({
   description,
   path = '/',
   image = DEFAULT_IMAGE,
+  imageAlt,
   type = 'website',
   jsonLd,
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
@@ -109,9 +118,12 @@ export const useSeo = ({
     else cleanups.push(detachMeta('property', 'og:image:type'));
     cleanups.push(upsertMeta('property', 'og:image:width', '1200'));
     cleanups.push(upsertMeta('property', 'og:image:height', '630'));
-    if (title) cleanups.push(upsertMeta('property', 'og:image:alt', title));
+    if (title) cleanups.push(upsertMeta('property', 'og:image:alt', imageAlt ?? title));
     cleanups.push(upsertMeta('name', 'twitter:image', image));
-    cleanups.push(upsertLink('canonical', url));
+    // A noindex page names no canonical: one pointing at itself, or the
+    // shell's homepage canonical, would contradict the noindex.
+    if (/\bnoindex\b/i.test(robots)) cleanups.push(detachLink('canonical'));
+    else cleanups.push(upsertLink('canonical', url));
 
     if (robots) cleanups.push(upsertMeta('name', 'robots', robots));
 
@@ -149,7 +161,7 @@ export const useSeo = ({
       if (script) script.remove();
       previousRouteTags.forEach(element => document.head.appendChild(element));
     };
-  }, [title, description, path, image, type, jsonLd, robots, article]);
+  }, [title, description, path, image, imageAlt, type, jsonLd, robots, article]);
 };
 
 export default useSeo;

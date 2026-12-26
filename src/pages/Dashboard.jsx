@@ -15,6 +15,7 @@ import {
   shortenUrl,
   percentDelta,
   statsToCsv,
+  istDateKey,
 } from '../utils/dashboardData';
 
 // `short` names the window on range-bound metrics ("Pageviews · 30 days").
@@ -390,7 +391,7 @@ const Dashboard = () => {
   const requestRef = useRef(0);
   const mountedRef = useRef(false);
   const ownerRef = useRef(false);
-  useSeo({ title: 'Dashboard', description: 'Private analytics dashboard.', path: '/dashboard', robots: 'noindex, nofollow' });
+  useSeo({ title: 'Dashboard', description: 'Private analytics dashboard.', path: '/dashboard/', robots: 'noindex, nofollow' });
 
   useEffect(() => {
     let active = true;
@@ -499,11 +500,12 @@ const Dashboard = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `vanshul-analytics-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `vanshul-analytics-${istDateKey()}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    // Revoking at once can cancel the download in some browsers.
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
   };
 
   const derived = useMemo(() => {

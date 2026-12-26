@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render, screen, waitFor, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { istDateKey } from '../utils/dashboardData';
 
 // Mock the analytics client so no network/auth happens in tests.
 const mockGetSession = vi.fn();
@@ -215,6 +216,9 @@ describe('Dashboard', () => {
 
     expect(createURL).toHaveBeenCalledTimes(1);
     expect(clickSpy).toHaveBeenCalledTimes(1);
+    // Named for the India-time reporting day, and the URL outlives the click.
+    expect(clickSpy.mock.instances[0].download).toBe(`vanshul-analytics-${istDateKey()}.csv`);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
     clickSpy.mockRestore();
   });
 

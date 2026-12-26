@@ -71,6 +71,7 @@ useSeo({
   description,  // description, og:description, twitter:description
   path,         // canonical, og:url and twitter:url = SITE_URL + path (default '/')
   image,        // og:image and twitter:image (default DEFAULT_OG_IMAGE)
+  imageAlt,     // og:image:alt (default title); posts pass the bare post title
   type,         // og:type (default 'website')
   jsonLd,       // pre-serialized JSON-LD string, added as script[data-route-seo]
   robots,       // default 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
@@ -88,8 +89,11 @@ emits carries `data-route-seo`, so none leaks onto another route.
 The hook updates canonical, Open Graph, and Twitter URLs together. Home mounts its
 own metadata so navigating from a directly loaded subpage cannot leave that
 subpage's original HTML title/canonical on Home. Missing posts use `noindex, follow`.
+A `noindex` page (the 404, a missing post, the dashboard) gets no canonical
+link: the hook removes the shell's canonical while the page is shown, because
+a canonical would contradict the `noindex`.
 Cleanup restores the previous head state for the next route's hook to replace.
-Used by `HomeMetadata` in `pages/Home.jsx` and by every public page in `src/pages/`.
+Used by `pages/Home.jsx` and by every public page in `src/pages/`.
 
 ---
 
@@ -130,6 +134,21 @@ return <Suspense fallback={null}>{/* heavy decorative elements */}</Suspense>;
 
 Implementation: uses `requestIdleCallback` when available (with a `timeout`
 fallback), otherwise `setTimeout`; cleans up on unmount.
+
+---
+
+## usePrefersReducedMotion
+
+**Location**: [`src/hooks/usePrefersReducedMotion.js`](../src/hooks/usePrefersReducedMotion.js)
+
+```javascript
+const reducedMotion = usePrefersReducedMotion(); // true while the OS asks for reduced motion
+```
+
+Follows `(prefers-reduced-motion: reduce)` with a `change` listener, so the
+value updates when the visitor changes the setting while the site is open.
+Framer's `useReducedMotion` reads it once on mount. `App` uses this hook to
+stop the ambient layer and disable its footer switch.
 
 ---
 

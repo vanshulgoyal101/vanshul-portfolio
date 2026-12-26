@@ -12,6 +12,11 @@ export const formatNumber = (n) => {
   }).format(num);
 };
 
+const IST_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+/** The India-time calendar day of `date` as YYYY-MM-DD, the dashboard's reporting day. */
+export const istDateKey = (date = new Date()) => IST_DATE.format(date);
+
 /**
  * Build a gap-free daily series for the last `days` days (oldest → newest),
  * zero-filling missing days, from web_stats().by_day rows ({ day, pageviews, events }).
@@ -23,10 +28,9 @@ export const fillDailySeries = (byDay, days = 30) => {
   const out = [];
   const raw = Number(days);
   const n = Math.max(1, Math.min(Number.isFinite(raw) ? Math.floor(raw) : 30, 365));
-  const dateKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
   for (let i = n - 1; i >= 0; i--) {
     const dt = new Date(Date.now() - i * 86400000);
-    const key = dateKey.format(dt);
+    const key = istDateKey(dt);
     const hit = map.get(key) || { pageviews: 0, events: 0 };
     out.push({
       day: key,
