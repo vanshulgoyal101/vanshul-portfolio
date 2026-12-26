@@ -53,6 +53,12 @@ All tokens are defined in `:root` in `GlobalStyles.js`.
 
 ### Colour
 
+The site is light-only. Every page declares `color-scheme: only light` (a
+`<meta>` in `index.html` and `public/404.html`, checked by `verify:build`, plus
+the `html` rule) and `index.html` adds `darkreader-lock`. This stops
+browser auto-dark modes and dark-mode extensions from darkening the
+background while leaving the dark ink unchanged, which made text unreadable.
+
 | Token | Value | Use |
 | --- | --- | --- |
 | `--color-bg-primary` | `#f6f3eb` | Page background, contact-form fields, Work tech chips |

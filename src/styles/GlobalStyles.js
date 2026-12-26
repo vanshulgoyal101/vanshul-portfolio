@@ -94,6 +94,7 @@ const GlobalStyles = createGlobalStyle`
 
   html {
     --header-offset: clamp(5rem, 8vw, 7rem);
+    color-scheme: only light;
     font-size: 100%; /* Respect user's font size preference */
     scroll-behavior: smooth;
     scroll-padding-top: var(--header-offset);

@@ -69,6 +69,7 @@ const assertSecurityPolicy = (html, document, from) => {
   for (const unsafe of ["'unsafe-inline'", "'unsafe-eval'", '*']) assert(!policy['script-src'].includes(unsafe), `script-src allows ${unsafe} in ${from}`);
   assert.deepEqual(policy['object-src'], ["'none'"], `object-src must be 'none' in ${from}`);
   assert.equal(document.querySelector('meta[name="referrer"]')?.content, REFERRER_POLICY, `Missing referrer policy in ${from}`);
+  assert.equal(document.querySelector('meta[name="color-scheme"]')?.content, 'only light', `Missing light-only color-scheme in ${from}`);
   return policy;
 };
 const sitemap = new JSDOM(readFileSync(new URL('sitemap.xml', dist), 'utf8'), { contentType: 'text/xml' });
