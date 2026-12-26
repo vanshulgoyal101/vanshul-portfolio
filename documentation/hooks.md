@@ -168,21 +168,6 @@ callback is always used; the window listener is removed on unmount.
 
 ---
 
-## useAwayTitle
-
-**Location**: [`src/hooks/useAwayTitle.js`](../src/hooks/useAwayTitle.js)
-
-```javascript
-useAwayTitle(); // defaults to AWAY_TITLES from constants/wit.js
-```
-
-On `visibilitychange` to hidden, saves `document.title` and sets a random away
-title. On return it restores the saved title, but only if the away title is
-still showing, so a title set meanwhile (by `useSeo` on a route change) is kept.
-Unmounting removes the listener and restores the title the same way.
-
----
-
 ## useToast
 
 **Location**: exported from [`src/components/Toast/ToastProvider.jsx`](../src/components/Toast/ToastProvider.jsx)

@@ -66,7 +66,7 @@ src/
                        # Analytics, ui/ primitives, FunElements/ (decorative)
   constants/           # Content and config data modules (site, profile,
                        # projects, experience, books, blog copy, routes)
-  hooks/               # useSeo, useBlogViews, useContactForm, useIdle, useAwayTitle, useKonamiCode
+  hooks/               # useSeo, useBlogViews, useContactForm, useIdle, useKonamiCode
   lib/                 # Supabase clients (view counts, private analytics)
   pages/               # Home, BlogIndex, BlogPost, ReadingList, ProjectPage,
                        # Dashboard, NotFound

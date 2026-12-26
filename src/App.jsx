@@ -29,7 +29,6 @@ import BootLoader from './components/FunElements/BootLoader';
 import KonamiCode from './components/FunElements/KonamiCode';
 import Analytics from './components/Analytics';
 import CloudflareAnalytics from './components/CloudflareAnalytics';
-import { useAwayTitle } from './hooks/useAwayTitle';
 
 // Heavy decorative elements — lazy loaded after first paint
 const FloatingRocket = lazy(() => import('./components/FunElements/FloatingRocket'));
@@ -160,7 +159,6 @@ const RedirectBlogSlug = () => {
 };
 
 function App() {
-  useAwayTitle();
   const [isBooting, setIsBooting] = useState(() => {
     try { return sessionStorage.getItem(BOOT_SEEN_KEY) !== 'true'; }
     catch { return true; }

@@ -56,8 +56,8 @@ credentials line beyond "Associate Analyst at United Airlines".
   reduced motion.
 - The "Ambient motion" preference is stored in `localStorage` (`vg.ambient`).
 - `KonamiCode` (inside `ToastProvider`) listens for the Konami code on every
-  route, and `useAwayTitle` swaps the tab title while the tab is hidden (see
-  [Playful touches](#playful-touches)).
+  route (see [Playful touches](#playful-touches)). The tab title always stays
+  the page title, even while the tab is hidden.
 
 ## Homepage sections
 
@@ -278,10 +278,6 @@ panda favicon); never invent facts about the author for a punchline.
 
 - `FOOTER_QUIPS` and `NOT_FOUND_QUIPS`: one line is chosen with
   `utils/pickRandom.js` when the footer or 404 page mounts.
-- `AWAY_TITLES`: `hooks/useAwayTitle.js` sets one as the tab title while the
-  tab is hidden and restores the real title on return, unless something (a
-  route change) set a new title meanwhile. Analytics records the pathname,
-  not `document.title`, so the away title never reaches the stats.
 - `KONAMI_TOAST`: the Konami toast (above).
 - `CONSOLE_GREETING`: `utils/consoleGreeting.js` logs it once from
   `main.jsx`, with a link to the public source (`SOURCE_REPO_URL`) and a hint

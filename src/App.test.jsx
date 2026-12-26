@@ -80,6 +80,20 @@ describe('App routing', () => {
     await waitFor(() => expect(canonical()).toBe('https://vanshul.com/blog/'));
   });
 
+  it('keeps the page title while the visitor is on another tab', async () => {
+    await renderAt('/blog/');
+    await findPageHeading('Writings');
+    await waitFor(() => expect(canonical()).toBe('https://vanshul.com/blog/'));
+    const title = document.title;
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    try {
+      document.dispatchEvent(new Event('visibilitychange'));
+      expect(document.title).toBe(title);
+    } finally {
+      delete document.visibilityState;
+    }
+  });
+
   it('redirects the legacy /blogs alias to the archive', async () => {
     await renderAt('/blogs');
     await waitFor(() => expect(window.location.pathname).toBe('/blog/'));

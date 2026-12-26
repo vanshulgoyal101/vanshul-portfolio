@@ -22,13 +22,6 @@ export const NOT_FOUND_QUIPS = [
   'Last seen drifting somewhere past the asteroid belt.',
 ];
 
-// Shown as the tab title while the visitor is looking at another tab.
-export const AWAY_TITLES = [
-  '🚀 Houston, we lost a visitor',
-  '👋 Come back, the rocket is fueled',
-  '🐼 The panda misses you',
-];
-
 export const KONAMI_TOAST = {
   title: 'Cheat code accepted 🎮',
   message: '+30 lives granted. Sadly, none of them carry over to production.',
