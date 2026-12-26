@@ -82,6 +82,11 @@ export const BOOKS = [
     note: 'Control the words and you control the thoughts. Worth rereading whenever you feel too comfortable.',
   },
   {
+    title: 'Animal Farm',
+    author: 'George Orwell',
+    note: 'All animals are equal, but some are more equal than others. How a revolution rots, one quietly edited rule at a time.',
+  },
+  {
     title: '80,000 Hours',
     author: 'Benjamin Todd',
     note: "You'll work about 80,000 hours in a life. Spend them like they matter, because they do.",
